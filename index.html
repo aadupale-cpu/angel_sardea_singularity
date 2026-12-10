@@ -1,0 +1,2927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Angel May D. Sardea (Ainki) ✦ Da Vinci Singularity Observatory</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Karla:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --obsidian: #07080F;
+      --brass: #D6B26E;
+      --brass-bright: #F6DFA2;
+      --ivory: #F5EEDB;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse 84% 78% at 50% 48%, #181624 0%, #0B0B14 58%, #040409 100%);
+      font-family: 'Karla', system-ui, sans-serif;
+      color: var(--ivory);
+      user-select: none;
+    }
+    .font-display { font-family: 'Cinzel', Georgia, serif; }
+    .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+    #observatory {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Living 3D Armillary, Black Hole Accretion & Moving Golden Lines Canvas */
+    #orrery-3d {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: opacity 0.55s ease, filter 0.55s ease;
+    }
+    #orrery-3d.is-dimmed {
+      opacity: 0.34;
+      filter: blur(1px);
+    }
+
+    /* Interactive Layer: 6 Orbiting Stars + Clickable Central Black Hole */
+    #interactive-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+    #interactive-layer.is-dimmed { opacity: 0.3; }
+
+    /* Clickable Black Hole Centerpiece Button */
+    #blackhole-btn {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      width: min(14vmin, 118px);
+      height: min(14vmin, 118px);
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      pointer-events: auto;
+      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 24;
+    }
+    #blackhole-btn .bh-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 9999px;
+      border: 1px dashed rgba(246, 223, 162, 0.78);
+      opacity: 0;
+      transform: scale(0.75) rotate(-30deg);
+      transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #blackhole-btn:hover .bh-ring,
+    #blackhole-btn:focus-visible .bh-ring {
+      opacity: 1;
+      transform: scale(1.12) rotate(0deg);
+    }
+
+    /* Unlabelled Orbiting Star Buttons */
+    .star-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 46px;
+      height: 46px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+      padding: 0;
+    }
+    .star-btn .star-halo {
+      position: absolute;
+      inset: 4px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 246, 214, 0.78) 0%, rgba(214, 178, 110, 0.3) 42%, transparent 72%);
+      animation: starPulse 3.6s ease-in-out infinite;
+    }
+    .star-btn .star-reticle {
+      position: absolute;
+      inset: 5px;
+      border-radius: 9999px;
+      border: 1px dashed rgba(246, 223, 162, 0.85);
+      opacity: 0;
+      transform: scale(0.68) rotate(-25deg);
+      transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .star-btn:hover .star-reticle,
+    .star-btn:focus-visible .star-reticle,
+    .star-btn.is-active .star-reticle {
+      opacity: 1;
+      transform: scale(1.18) rotate(0deg);
+    }
+    .star-btn svg {
+      position: relative;
+      z-index: 2;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 0 8px rgba(246, 223, 162, 0.9));
+    }
+    .star-btn:hover svg,
+    .star-btn:focus-visible svg,
+    .star-btn.is-active svg {
+      transform: scale(1.38) rotate(45deg);
+    }
+
+    @keyframes starPulse {
+      0%, 100% { opacity: 0.65; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    /* Dynamic Drifting Da Vinci Marginalia */
+    .codex-float {
+      position: fixed;
+      pointer-events: none;
+      z-index: 15;
+      transition: opacity 1.1s ease, transform 0.4s ease-out;
+    }
+
+    /* Whisper Hover Caption */
+    #whisper-tip {
+      position: fixed;
+      z-index: 35;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -155%);
+      transition: opacity 0.22s ease;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 10.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #FAF2DC;
+      text-shadow: 0 2px 12px rgba(4, 5, 11, 0.96), 0 0 10px rgba(214, 178, 110, 0.55);
+      white-space: nowrap;
+    }
+    #whisper-tip.is-visible { opacity: 1; }
+
+    /* Dynamic Bottom Discovery Hint */
+    #discovery-hint {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      z-index: 25;
+      pointer-events: none;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 10.5px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(244, 226, 184, 0.8);
+      text-shadow: 0 2px 12px rgba(4, 5, 11, 0.96);
+      transition: opacity 0.75s ease;
+      white-space: nowrap;
+    }
+    #discovery-hint.is-hidden { opacity: 0 !important; }
+
+    /* Minimal Right-Edge Controls */
+    .edge-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: rgba(236, 218, 176, 0.78);
+      transition: color 0.25s ease, transform 0.25s ease;
+      outline: none;
+    }
+    .edge-btn:hover { color: #FFF5D8; transform: translateY(-1px); }
+    .edge-ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 1px solid rgba(214, 178, 110, 0.44);
+      background: rgba(10, 11, 20, 0.66);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .edge-btn:hover .edge-ring,
+    .edge-btn.is-on .edge-ring {
+      border-color: rgba(246, 223, 162, 0.92);
+      background: rgba(26, 26, 44, 0.78);
+      box-shadow: 0 0 14px rgba(214, 178, 110, 0.28);
+    }
+
+    /* Da Vinci Field Logbook & Singularity Socials Overlay */
+    .codex-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(5, 6, 12, 0.66);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.38s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .codex-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+    .codex-sheet {
+      position: relative;
+      width: min(590px, 100%);
+      max-height: min(82vh, 690px);
+      background: linear-gradient(168deg, rgba(13, 14, 24, 0.96) 0%, rgba(19, 19, 32, 0.96) 100%);
+      border: 1px solid rgba(214, 178, 110, 0.68);
+      box-shadow:
+        0 32px 84px rgba(2, 4, 10, 0.92),
+        inset 0 0 0 5px rgba(13, 14, 24, 0.95),
+        inset 0 0 0 6px rgba(214, 178, 110, 0.24);
+      color: var(--ivory);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(14px) scale(0.985);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: text;
+    }
+    .codex-backdrop.is-open .codex-sheet { transform: translateY(0) scale(1); }
+
+    .brass-rivet {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #E2C382;
+      transform: rotate(45deg);
+      pointer-events: none;
+    }
+
+    /* Engraved Social Medallion Card */
+    .social-medallion {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid rgba(214, 178, 110, 0.34);
+      background: rgba(255, 255, 255, 0.025);
+      padding: 12px 14px;
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+    }
+    .social-medallion:hover {
+      border-color: rgba(246, 223, 162, 0.85);
+      background: rgba(214, 178, 110, 0.09);
+      transform: translateY(-1px);
+    }
+    .medallion-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      border: 1px solid rgba(214, 178, 110, 0.55);
+      background: radial-gradient(circle, rgba(214, 178, 110, 0.14) 0%, rgba(10, 11, 20, 0.9) 74%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #F6DFA2;
+    }
+
+    .log-scroll::-webkit-scrollbar { width: 5px; }
+    .log-scroll::-webkit-scrollbar-track { background: transparent; }
+    .log-scroll::-webkit-scrollbar-thumb { background: rgba(214, 178, 110, 0.4); border-radius: 4px; }
+
+    #easter-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 66px;
+      transform: translateX(-50%) translateY(6px);
+      z-index: 35;
+      pointer-events: none;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      color: rgba(252, 236, 194, 0.94);
+      background: rgba(8, 11, 20, 0.72);
+      border: 1px solid rgba(226, 195, 130, 0.34);
+      padding: 6px 16px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      white-space: nowrap;
+    }
+    #easter-toast.is-shown {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      #telemetry-top { top: 12px; left: 12px; font-size: 9px; letter-spacing: 0.14em; }
+      #note-tl { top: 52px; left: 12px; font-size: 11px; }
+      #note-tr { top: 12px; right: 12px; font-size: 11px; }
+      #note-bl { bottom: 66px; left: 12px; font-size: 10.5px; }
+      #sig-block { bottom: 14px; left: 12px; }
+      #sig-name { font-size: 10.5px; letter-spacing: 0.18em; }
+      #sig-role { font-size: 10px; }
+      #discovery-hint { bottom: 44px; font-size: 9.5px; letter-spacing: 0.18em; }
+      #easter-toast { bottom: 72px; font-size: 12px; padding: 5px 12px; max-width: 90vw; white-space: normal; text-align: center; }
+      #control-dock { right: 10px; gap: 10px; }
+      .dock-btn { width: 32px; height: 32px; }
+      .dock-label { font-size: 7.5px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="observatory" aria-label="Da Vinci 3D Singularity Observatory of Angel May D. Sardea">
+    <!-- Real-Time 3D Armillary Sphere, Black Hole Swallowing Particles & Moving Golden Lines -->
+    <canvas id="orrery-3d" aria-hidden="true"></canvas>
+
+    <!-- Dynamic Floating Da Vinci Codex Marginalia (drifts & cycles smoothly) -->
+    <div id="note-tl" class="codex-float left-8 top-24 hidden sm:block">
+      <p id="note-tl-main" class="font-editorial italic text-sm tracking-[0.08em] text-[#E2C382]/38">Fig. I · De Motu Sphaerarum</p>
+      <p id="note-tl-sub" class="font-editorial italic text-xs text-[#D6B26E]/34 mt-0.5 inline-block" style="transform: scaleX(-1); transform-origin: center;">natura · lumen · ordo caelestis</p>
+    </div>
+
+    <div id="note-tr" class="codex-float right-8 top-20 text-right hidden sm:block">
+      <p id="note-tr-main" class="font-editorial italic text-sm tracking-[0.08em] text-[#E2C382]/38">Codex Stellarum · Folio VI</p>
+      <p id="note-tr-sub" class="font-editorial italic text-xs text-[#D6B26E]/28 mt-0.5">observatio · motus · scientia</p>
+    </div>
+
+    <div id="note-bl" class="codex-float left-8 bottom-24 hidden md:block">
+      <p id="note-bl-main" class="font-editorial italic text-xs tracking-[0.12em] text-[#D6B26E]/32">Proportio Divina · Φ 1.618</p>
+    </div>
+
+    <!-- Interactive Layer: Clickable Black Hole (Socials) + 6 Orbiting Stars (Archive) -->
+    <div id="interactive-layer">
+      <button id="blackhole-btn" type="button" aria-label="Open Socials and Dispatch">
+        <span class="bh-ring"></span>
+      </button>
+    </div>
+
+    <!-- Whisper-Quiet Hover Caption -->
+    <div id="whisper-tip" aria-hidden="true"></div>
+
+    <!-- Dynamic Bottom Discovery Hint -->
+    <p id="discovery-hint">✦ &nbsp; Touch the stars to open the field log &nbsp; ✦</p>
+    <div id="easter-toast" aria-live="polite"></div>
+
+    <!-- Dynamic Top-Left Live Orbital Telemetry & Coordinates -->
+    <div id="telemetry-tl" class="fixed left-7 top-6 z-20 pointer-events-none">
+      <p id="telemetry-coords" class="font-display text-[9.5px] tracking-[0.22em] uppercase text-[#D6B26E]/80">LAT 10°14′ N · LON 106°22′ E</p>
+      <p id="telemetry-live" class="text-[9.5px] tracking-[0.16em] uppercase text-[#A8B4CC]/62 mt-0.5">AZ 000.0° · INC +00.0° · LST 00:00:00</p>
+    </div>
+
+    <!-- Dynamic Bottom-Left Signature Stamp -->
+    <div id="sig-bl" class="fixed left-7 bottom-6 z-20 pointer-events-none">
+      <p class="font-display text-[11px] tracking-[0.22em] uppercase text-[#F4E7C8]/88">Angel May D. Sardea · Ainki</p>
+      <p id="sig-role" class="text-[10px] tracking-[0.14em] text-[#A8B4CC]/74 mt-0.5 transition-opacity duration-700">Science &amp; English Educator · Codex Plate I</p>
+    </div>
+
+    <!-- Quiet Right-Edge Controls -->
+    <div class="fixed right-7 top-1/2 -translate-y-1/2 z-25 flex flex-col items-center gap-6">
+      <button id="audio-btn" type="button" class="edge-btn" aria-pressed="false" title="Toggle celesta ambience">
+        <span class="edge-ring">
+          <svg id="audio-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </span>
+        <span class="font-display text-[8.5px] tracking-[0.2em] uppercase opacity-80">Sound</span>
+      </button>
+
+      <button id="orbit-btn" type="button" class="edge-btn is-on" aria-pressed="true" title="Toggle 3D orrery motion">
+        <span class="edge-ring">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="2.5"></circle>
+          </svg>
+        </span>
+        <span id="orbit-label" class="font-display text-[8.5px] tracking-[0.2em] uppercase opacity-80">Orbit</span>
+      </button>
+
+      <button id="log-btn" type="button" class="edge-btn" title="Open Field Logbook">
+        <span class="edge-ring">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 14.8 9.2 22 12 14.8 14.8 12 22 9.2 14.8 2 12 9.2 9.2 12 2"></polygon>
+          </svg>
+        </span>
+        <span class="font-display text-[8.5px] tracking-[0.2em] uppercase opacity-80">Logbook</span>
+      </button>
+    </div>
+
+    <!-- MODAL 1: BLACK HOLE SINGULARITY SOCIALS OVERLAY -->
+    <div id="socials-backdrop" class="codex-backdrop" role="dialog" aria-modal="true" aria-labelledby="socials-title">
+      <article class="codex-sheet" style="width: min(500px, 100%);">
+        <span class="brass-rivet -top-1 -left-1"></span>
+        <span class="brass-rivet -top-1 -right-1"></span>
+        <span class="brass-rivet -bottom-1 -left-1"></span>
+        <span class="brass-rivet -bottom-1 -right-1"></span>
+
+        <header class="flex items-start justify-between gap-4 border-b border-[#D6B26E]/30 px-7 pt-6 pb-4">
+          <div>
+            <p class="font-display text-[10px] tracking-[0.24em] uppercase text-[#E2C382]">✦ Event Horizon · Channels</p>
+            <h2 id="socials-title" class="font-display mt-1 text-xl font-semibold tracking-[0.04em] text-[#FAF3E2]">Socials &amp; Direct Signals</h2>
+            <p class="font-editorial italic text-base text-[#C4CDE0] mt-0.5">Angel May D. Sardea · Creative Handle: Ainki</p>
+          </div>
+          <button id="socials-close" type="button" aria-label="Close socials"
+            class="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full border border-[#D6B26E]/40 text-xs text-[#E2C382] hover:border-[#F6DFA2] hover:bg-[#D6B26E]/15 transition-colors">
+            ✕
+          </button>
+        </header>
+
+        <div class="log-scroll flex-1 overflow-y-auto px-7 py-5 space-y-3">
+          <!-- 1. HoYoLAB (Ainki) -->
+          <button type="button" class="social-medallion" data-copy="Ainki (HoYoLAB · 319 Followers, 7,379 Likes)">
+            <span class="medallion-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+                <circle cx="12" cy="12" r="9.5" stroke-dasharray="2 3" opacity="0.65"></circle>
+                <path d="M12 3.5 Q13.4 10.6 20.5 12 Q13.4 13.4 12 20.5 Q10.6 13.4 3.5 12 Q10.6 10.6 12 3.5 Z" fill="rgba(246,223,162,0.18)"></path>
+              </svg>
+            </span>
+            <span class="flex-1">
+              <span class="font-display block text-xs tracking-[0.14em] uppercase text-[#F6DFA2]">HoYoLAB · Ainki</span>
+              <span class="block text-xs text-[#C4CDE0] mt-0.5">Digital Illustration Archive · 319 Followers, 7,379 Likes</span>
+            </span>
+            <span class="font-display text-[9.5px] tracking-[0.16em] uppercase text-[#D6B26E]">Copy Handle</span>
+          </button>
+
+          <!-- 2. Direct Mail -->
+          <a href="mailto:adsardea@gmail.com" class="social-medallion no-underline" id="social-mailto">
+            <span class="medallion-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+                <rect x="3.5" y="5.5" width="17" height="13" rx="1"></rect>
+                <path d="M3.5 6.5 L12 13 L20.5 6.5"></path>
+                <circle cx="12" cy="13" r="1.4" fill="#F6DFA2"></circle>
+              </svg>
+            </span>
+            <span class="flex-1">
+              <span class="font-display block text-xs tracking-[0.14em] uppercase text-[#F6DFA2]">Electronic Dispatch</span>
+              <span class="block text-xs text-[#C4CDE0] mt-0.5">adsardea@gmail.com · Teaching, Design &amp; Commissions</span>
+            </span>
+            <span class="font-display text-[9.5px] tracking-[0.16em] uppercase text-[#D6B26E]">Mail</span>
+          </a>
+
+          <!-- 3. Online Teaching / Preply & Remote ESL -->
+          <button type="button" class="social-medallion" data-copy="Angel May D. Sardea | TESOL & TEFL Educator (Preply, Zoom, Google Meet, Voov) | adsardea@gmail.com">
+            <span class="medallion-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+                <circle cx="12" cy="12" r="8.5"></circle>
+                <ellipse cx="12" cy="12" rx="4" ry="8.5"></ellipse>
+                <line x1="3.5" y1="12" x2="20.5" y2="12"></line>
+              </svg>
+            </span>
+            <span class="flex-1">
+              <span class="font-display block text-xs tracking-[0.14em] uppercase text-[#F6DFA2]">Preply &amp; Remote Classroom</span>
+              <span class="block text-xs text-[#C4CDE0] mt-0.5">English, STEAM &amp; Cambridge YLE · TESOL / TEFL</span>
+            </span>
+            <span class="font-display text-[9.5px] tracking-[0.16em] uppercase text-[#D6B26E]">Copy Bio</span>
+          </button>
+
+          <!-- 4. Art & Publication Portfolio (Canva / Procreate) -->
+          <button type="button" class="social-medallion" id="social-open-art">
+            <span class="medallion-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+                <path d="M12 3 L19 19 L12 15.5 L5 19 Z"></path>
+                <circle cx="12" cy="10.5" r="1.4" fill="#F6DFA2"></circle>
+              </svg>
+            </span>
+            <span class="flex-1">
+              <span class="font-display block text-xs tracking-[0.14em] uppercase text-[#F6DFA2]">Ainki Visual Portfolio</span>
+              <span class="block text-xs text-[#C4CDE0] mt-0.5">Procreate, Photoshop &amp; Publication Design Works</span>
+            </span>
+            <span class="font-display text-[9.5px] tracking-[0.16em] uppercase text-[#D6B26E]">Inspect</span>
+          </button>
+
+          <!-- 5. Academic & LinkedIn Dossier -->
+          <button type="button" class="social-medallion" id="social-open-cv">
+            <span class="medallion-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35">
+                <circle cx="12" cy="12" r="8.5" stroke-dasharray="4 2.5"></circle>
+                <path d="M12 4.5 V19.5 M4.5 12 H19.5"></path>
+                <circle cx="12" cy="12" r="2.6" fill="#0B0C16"></circle>
+              </svg>
+            </span>
+            <span class="flex-1">
+              <span class="font-display block text-xs tracking-[0.14em] uppercase text-[#F6DFA2]">Curriculum Vitae &amp; Research</span>
+              <span class="block text-xs text-[#C4CDE0] mt-0.5">UP Biology (2025), IRRI Digital Phenotyping &amp; HR</span>
+            </span>
+            <span class="font-display text-[9.5px] tracking-[0.16em] uppercase text-[#D6B26E]">Open</span>
+          </button>
+        </div>
+
+        <footer class="flex items-center justify-between border-t border-[#D6B26E]/28 px-7 py-3 text-[10px] text-[#A8B4CC]">
+          <span class="font-display tracking-[0.18em] uppercase text-[#D6B26E]">✦ Bến Tre City, Vĩnh Long, Vietnam</span>
+          <button type="button" id="socials-copy-email" class="font-display tracking-[0.16em] uppercase text-[#F6DFA2] hover:underline">Copy Email</button>
+        </footer>
+      </article>
+    </div>
+
+    <!-- MODAL 2: FIELD LOGBOOK PLATES OVERLAY -->
+    <div id="log-backdrop" class="codex-backdrop" role="dialog" aria-modal="true" aria-labelledby="log-title">
+      <article class="codex-sheet">
+        <span class="brass-rivet -top-1 -left-1"></span>
+        <span class="brass-rivet -top-1 -right-1"></span>
+        <span class="brass-rivet -bottom-1 -left-1"></span>
+        <span class="brass-rivet -bottom-1 -right-1"></span>
+
+        <header class="flex items-start justify-between gap-4 border-b border-[#D6B26E]/30 px-7 pt-6 pb-4">
+          <div>
+            <p id="log-eyebrow" class="font-display text-[10px] tracking-[0.24em] uppercase text-[#E2C382]"></p>
+            <h2 id="log-title" class="font-display mt-1 text-xl font-semibold tracking-[0.04em] text-[#FAF3E2]"></h2>
+            <p id="log-sub" class="font-editorial italic text-base text-[#C4CDE0] mt-0.5"></p>
+          </div>
+          <button id="log-close" type="button" aria-label="Close field logbook"
+            class="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full border border-[#D6B26E]/40 text-xs text-[#E2C382] hover:border-[#F6DFA2] hover:bg-[#D6B26E]/15 transition-colors">
+            ✕
+          </button>
+        </header>
+
+        <div id="log-body" class="log-scroll flex-1 overflow-y-auto px-7 py-5 text-sm leading-relaxed text-[#E3E8F3]"></div>
+
+        <footer class="flex items-center justify-between border-t border-[#D6B26E]/28 px-7 py-3.5 text-xs">
+          <button id="log-prev" type="button" class="font-display tracking-[0.14em] uppercase text-[#E2C382] hover:text-[#FFF5D8] transition-colors">← Prev Plate</button>
+          <span id="log-count" class="font-display text-[10px] tracking-[0.22em] text-[#A8B4CC]">PLATE I / VI</span>
+          <button id="log-next" type="button" class="font-display tracking-[0.14em] uppercase text-[#E2C382] hover:text-[#FFF5D8] transition-colors">Next Plate →</button>
+        </footer>
+      </article>
+    </div>
+
+    <!-- Subtle Brass Toast -->
+    <div id="toast" class="pointer-events-none fixed bottom-7 right-7 z-50 translate-y-3 opacity-0 transition-all duration-300">
+      <div class="border border-[#D6B26E]/60 bg-[#0A0D1A]/92 px-4 py-2 font-display text-[10px] tracking-[0.18em] uppercase text-[#F6DFA2]">
+        ✦ <span id="toast-msg">Copied</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. GROUNDED CV & PORTFOLIO PLATES (Zero Em Dashes, Zero En Dashes)
+    // =========================================================================
+    const PLATES = [
+      {
+        roman: "I",
+        label: "The Chronicle",
+        eyebrow: "✦ Plate I · Educator & Researcher",
+        title: "Angel May D. Sardea",
+        sub: "Science Teacher, English & Science Educator, TESOL/TEFL Certified · Handle: Ainki",
+        ringIdx: 0, phase: 0.25,
+        render: () => `
+          <p class="font-editorial italic text-lg text-[#F6DFA2] mb-3">“Creativity whispers truths that words cannot capture.”</p>
+          <p>TESOL and TEFL certified educator with a Bachelor’s degree in <strong class="text-white">Biology (Cell &amp; Molecular Biology)</strong> from the <strong class="text-white">University of the Philippines</strong>. Experienced in learner-centered, CLT-based, and STEAM instruction for young and teen learners across face-to-face and remote classrooms; committed to embodying a growth mindset and nurturing safe, engaging, and inclusive learning environments.</p>
+          <div class="mt-5 grid grid-cols-2 gap-3 text-center">
+            <div class="border border-[#D6B26E]/30 bg-white/[0.03] p-3">
+              <p class="font-display text-lg text-[#F6DFA2]">240 hrs</p>
+              <p class="text-[10px] uppercase tracking-[0.14em] text-[#A8B4CC]">TESOL &amp; TEFL Certified</p>
+            </div>
+            <div class="border border-[#D6B26E]/30 bg-white/[0.03] p-3">
+              <p class="font-display text-lg text-[#F6DFA2]">BS Biology</p>
+              <p class="text-[10px] uppercase tracking-[0.14em] text-[#A8B4CC]">Cell &amp; Molecular, UP 2025</p>
+            </div>
+            <div class="border border-[#D6B26E]/30 bg-white/[0.03] p-3">
+              <p class="font-display text-lg text-[#F6DFA2]">IRRI</p>
+              <p class="text-[10px] uppercase tracking-[0.14em] text-[#A8B4CC]">Digital Phenotyping</p>
+            </div>
+            <div class="border border-[#D6B26E]/30 bg-white/[0.03] p-3">
+              <p class="font-display text-lg text-[#F6DFA2]">7,379</p>
+              <p class="text-[10px] uppercase tracking-[0.14em] text-[#A8B4CC]">HoYoLAB Likes (Ainki)</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        roman: "II",
+        label: "Teaching & Pedagogy",
+        eyebrow: "✦ Plate II · Classroom & ESL",
+        title: "Teaching Experience & Pedagogy",
+        sub: "IBS Vietnam, Little Foot Kindergarten, Remote ESL",
+        ringIdx: 0, phase: 2.34,
+        render: () => `
+          <div class="space-y-3.5 text-xs">
+            <div class="border-l border-[#D6B26E]/70 pl-4">
+              <p class="font-display text-[10px] uppercase tracking-[0.18em] text-[#E2C382]">July 2026 to Present</p>
+              <h3 class="font-display text-sm font-semibold text-white mt-0.5">Part Time English Teacher, IBS Vietnam</h3>
+              <p class="text-[#A8B4CC] mt-0.5">Trường Mầm non Bảo Quyên, International Education System</p>
+              <p class="text-[#E3E8F3] mt-1">Teaches English and STEAM across kindergarten, phonics, primary English, and Cambridge YLE prep classes; designs curriculum-aligned lessons, activities, and assessments using communicative methods.</p>
+            </div>
+            <div class="border-l border-[#D6B26E]/70 pl-4">
+              <p class="font-display text-[10px] uppercase tracking-[0.18em] text-[#E2C382]">June 2026</p>
+              <h3 class="font-display text-sm font-semibold text-white mt-0.5">Volunteer English Teacher, Little Foot Kindergarten</h3>
+              <p class="text-[#E3E8F3] mt-1">Adapted a Reggio Emilia approach in teaching English to young learners.</p>
+            </div>
+            <div class="border-l border-[#D6B26E]/70 pl-4">
+              <p class="font-display text-[10px] uppercase tracking-[0.18em] text-[#E2C382]">Oct 2025 to Apr 2026</p>
+              <h3 class="font-display text-sm font-semibold text-white mt-0.5">Online ESL Teacher, Freelance (Remote)</h3>
+              <p class="text-[#E3E8F3] mt-1">Designed tailored lesson plans for diverse learner profiles, delivered constructive feedback, and created visual instructional materials in Canva and Google Workspace.</p>
+            </div>
+            <div class="border border-[#D6B26E]/28 bg-white/[0.03] p-3 text-[11px] text-[#C4CDE0]">
+              <strong class="text-[#F6DFA2]">Methodologies &amp; LMS:</strong> CLT, Differentiated instruction, Learner-centered instruction, CEFR framework, Group facilitation; Preply, Zoom, Google Meet, Voov, Google Classroom.
+            </div>
+          </div>
+        `
+      },
+      {
+        roman: "III",
+        label: "Science & Research",
+        eyebrow: "✦ Plate III · Biology & Data",
+        title: "Science, Research & STEM",
+        sub: "University of the Philippines & IRRI KOICA Program",
+        ringIdx: 0, phase: 4.44,
+        render: () => `
+          <div class="space-y-3.5 text-xs">
+            <div class="border border-[#D6B26E]/30 bg-white/[0.03] p-3.5">
+              <p class="font-display text-[10px] tracking-[0.18em] uppercase text-[#E2C382]">BS Biology, Major in Cell &amp; Molecular Biology (2025)</p>
+              <p class="text-[#C4CDE0] mt-0.5">University of the Philippines, Laguna, Philippines</p>
+              <p class="italic text-white mt-1.5">Thesis: Assessment of the Genotoxic Effects of Baligang (Syzygium sp.) and Molecular Characterization of Baligang and Lipote (Syzygium polycephaloides).</p>
+              <p class="text-[#A8B4CC] mt-1.5">Coursework: Chemistry, Statistics, Biology, Mathematics, Business, and related sciences.</p>
+            </div>
+            <div class="border border-[#D6B26E]/30 bg-white/[0.03] p-3.5">
+              <p class="font-display text-[10px] tracking-[0.18em] uppercase text-[#E2C382]">Intern, Basic Digital Phenotyping · Jun 2023 to Aug 2023</p>
+              <p class="text-[#C4CDE0] mt-0.5">International Rice Research Institute (IRRI), KOICA Program</p>
+              <p class="text-[#E3E8F3] mt-1">Contributed to scientific data workflows supporting AI and machine learning in biological research; collaborated across interdisciplinary biology and data science teams.</p>
+            </div>
+            <div class="border border-[#D6B26E]/25 bg-white/[0.02] p-3 text-[11px] text-[#C4CDE0]">
+              <strong class="text-[#F6DFA2]">Lab &amp; STEM Competencies:</strong> Biology, Science, Mathematics; DNA extraction, PCR amplification, Bioinformatics, Phylogenetic Analysis, Data recording and analysis.
+            </div>
+          </div>
+        `
+      },
+      {
+        roman: "IV",
+        label: "HR, Ops & Publications",
+        eyebrow: "✦ Plate IV · Administration & Design",
+        title: "HR, Operations & Publications",
+        sub: "UP Vanguard Inc., University of the Philippines, UP CELLS",
+        ringIdx: 1, phase: 0.9,
+        render: () => `
+          <div class="space-y-3 text-xs">
+            <div class="border-l border-[#D6B26E]/70 pl-4">
+              <p class="font-display text-[10px] uppercase tracking-[0.18em] text-[#E2C382]">2023 to 2024</p>
+              <h3 class="font-display text-sm font-semibold text-white mt-0.5">Chapter Adjutant (Equivalent to HR), UP Vanguard Inc.</h3>
+              <p class="text-[#E3E8F3] mt-1">Managed member records, official communications, and administrative compliance; served as Data Privacy Compliance Officer ensuring adherence to RA 10173.</p>
+            </div>
+            <div class="border-l border-[#D6B26E]/70 pl-4">
+              <p class="font-display text-[10px] uppercase tracking-[0.18em] text-[#E2C382]">Aug 2023 to May 2024</p>
+              <h3 class="font-display text-sm font-semibold text-white mt-0.5">Teaching Assistant / GMA, University of the Philippines</h3>
+              <p class="text-[#E3E8F3] mt-1">Facilitated structured learning sessions at the secondary and university level; managed scheduling, documentation, group facilitation, logistics, and faculty support.</p>
+            </div>
+            <div class="border-l border-[#D6B26E]/70 pl-4">
+              <p class="font-display text-[10px] uppercase tracking-[0.18em] text-[#E2C382]">2019 to 2023</p>
+              <h3 class="font-display text-sm font-semibold text-white mt-0.5">Special University Performer, University of the Philippines</h3>
+              <p class="text-[#E3E8F3] mt-1">Delivered lectures and co-hosted online instruction sessions in person and virtually; directed educational multimedia content, training, and strategic operational coordination.</p>
+            </div>
+            <div class="border border-[#D6B26E]/28 bg-white/[0.03] p-3 text-[11px] text-[#C4CDE0]">
+              <strong class="text-[#F6DFA2]">Selected Publication Design:</strong> UP Vanguard <em>Gabi ng Parangal at Pasasalamat</em> (Aug 2, 2024) backdrop and program, Graduation Banners, VGD apparel, UP CELLS campaigns, and civic infographics.
+            </div>
+          </div>
+        `
+      },
+      {
+        roman: "V",
+        label: "Ainki · Digital Art",
+        eyebrow: "✦ Plate V · Illustration & Visual Craft",
+        title: "Ainki, Digital Art & Visual Craft",
+        sub: "HoYoLAB Creator · 319 Followers, 7,379 Likes",
+        ringIdx: 1, phase: 3.1,
+        render: () => `
+          <p class="text-xs text-[#C4CDE0] mb-3.5">Publishing as <strong class="text-white">Ainki</strong> on HoYoLAB, crafting expressive painterly portraits, atmospheric lighting pieces, comic strips, and visual learning aids.</p>
+          <div class="space-y-2.5 text-xs">
+            <div class="border border-[#D6B26E]/30 bg-white/[0.03] p-3">
+              <h3 class="font-display text-[11px] tracking-[0.1em] uppercase text-[#F6DFA2]">✦ Savoring the Fleeting Moment &amp; Xiao Portraits</h3>
+              <p class="text-[#E3E8F3] mt-1">Xiaolumi fireworks illustration and expressive Xiao digital portrait paintings exploring nocturnal contrast and Anemo glow.</p>
+            </div>
+            <div class="border border-[#D6B26E]/30 bg-white/[0.03] p-3">
+              <h3 class="font-display text-[11px] tracking-[0.1em] uppercase text-[#F6DFA2]">✦ Lumine, Paimon &amp; Genshin Manga Strips</h3>
+              <p class="text-[#E3E8F3] mt-1">Character illustrations and playful sequential comic strips shared across the HoYoLAB community.</p>
+            </div>
+            <div class="border border-[#D6B26E]/30 bg-white/[0.03] p-3">
+              <h3 class="font-display text-[11px] tracking-[0.1em] uppercase text-[#F6DFA2]">✦ Biology Vectors, Teaching Decks &amp; Offline Tools</h3>
+              <p class="text-[#E3E8F3] mt-1">Hand-drawn cell, DNA, and microscope icons; playful decks like <em>Let’s Play Sudoku (“Hunting Vegetables”)</em>; personal offline web tool <code>money-log-offline.html</code>.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        roman: "VI",
+        label: "Connect & Credentials",
+        eyebrow: "✦ Plate VI · Dispatch",
+        title: "Connect & Credentials",
+        sub: "Bến Tre City, Vĩnh Long, Vietnam · Remote Worldwide",
+        ringIdx: 2, phase: 5.1,
+        render: () => `
+          <div class="flex items-center justify-between border border-[#D6B26E]/35 bg-white/[0.03] px-4 py-3 mb-3.5">
+            <div>
+              <p class="font-display text-[10px] tracking-[0.18em] uppercase text-[#E2C382]">Direct Email</p>
+              <p class="text-sm font-medium text-white mt-0.5">adsardea@gmail.com</p>
+            </div>
+            <button type="button" id="copy-mail-btn" class="border border-[#E2C382]/70 px-3 py-1.5 font-display text-[10px] tracking-[0.14em] uppercase text-[#F6DFA2] hover:bg-[#D6B26E]/20 transition-colors">Copy</button>
+          </div>
+          <div class="text-[11px] text-[#C4CDE0] space-y-1 mb-3.5">
+            <p><strong class="text-[#F6DFA2]">Certifications:</strong> TESOL 120h (LAMP Learning Institute for Asia, Aug 2025); TEFL 120h (Teacher Record, Mar 2026); Digital Phenotyping (IRRI, Aug 2023).</p>
+            <p><strong class="text-[#F6DFA2]">Creative &amp; Content Tools:</strong> Canva, Adobe Photoshop, Procreate, Filmora, CapCut, Microsoft Office, Google Workspace, Shopify, Basic SEO.</p>
+          </div>
+          <form id="star-inquiry" class="space-y-2.5">
+            <input id="s-name" type="text" required placeholder="Your Name" class="w-full border border-[#D6B26E]/35 bg-[#080B16] px-3 py-2 text-xs text-white placeholder-[#7F8CA8] focus:border-[#E2C382] focus:outline-none" />
+            <select id="s-track" class="w-full border border-[#D6B26E]/35 bg-[#080B16] px-3 py-2 text-xs text-white focus:border-[#E2C382] focus:outline-none">
+              <option>English / Science Teaching Role</option>
+              <option>Publication &amp; Brand Design</option>
+              <option>Social Media &amp; Content Support</option>
+              <option>Custom Illustration (Ainki)</option>
+            </select>
+            <textarea id="s-msg" rows="2" required placeholder="Share your role, project, or timeline..." class="w-full border border-[#D6B26E]/35 bg-[#080B16] px-3 py-2 text-xs text-white placeholder-[#7F8CA8] focus:border-[#E2C382] focus:outline-none"></textarea>
+            <button type="submit" class="w-full border border-[#E2C382] bg-[#D6B26E]/15 py-2 font-display text-[11px] tracking-[0.18em] uppercase text-[#FFF4D2] hover:bg-[#D6B26E]/28 transition-colors">✦ Copy Inquiry Brief</button>
+          </form>
+        `
+      }
+    ];
+
+    // =========================================================================
+    // 2. 3D DA VINCI ARMILLARY + BLACK HOLE ACCRETION + MOVING GOLDEN LINES
+    // =========================================================================
+    const canvas = document.getElementById("orrery-3d");
+    const ctx = canvas.getContext("2d");
+    const interactiveLayer = document.getElementById("interactive-layer");
+    const whisperTip = document.getElementById("whisper-tip");
+    const bhBtn = document.getElementById("blackhole-btn");
+
+    let W = 0, H = 0, DPR = 1, CX = 0, CY = 0, BASE_R = 240;
+    let hoveredIdx = -1, hoveredBH = false, activeIdx = -1, socialsOpen = false, orbitRunning = true;
+
+    // 2A. Microscopic Starfield Dust
+    const bgStars = [];
+    // 2B. Black Hole Swallowing Accretion Particles
+    const bhParticles = [];
+    // 2C. Moving Golden Da Vinci Drafting Lines (replaces all static background lines)
+    const movingLines = [];
+    // 2D. Dynamic Self-Drafting Golden Compass Arcs
+    const movingArcs = [];
+
+    // 6-Hue Ultra-Fine Micro-Stardust Sprites (12x12 pinpoint crystal grains for silky 16,500-particle field)
+    const dotSprites = [
+      "250,218,142", // 0: Molten Gold
+      "255,248,232", // 1: Starlight Ivory
+      "238,158,74",  // 2: Warm Amber / Solar Gold
+      "214,108,58",  // 3: Deep Copper Sienna
+      "128,192,248", // 4: Celestial Lensed Blue
+      "146,222,218"  // 5: Soft Cosmic Cyan-Teal
+    ].map((rgb) => {
+      const sp = document.createElement("canvas");
+      sp.width = 12;
+      sp.height = 12;
+      const sctx = sp.getContext("2d");
+      const g = sctx.createRadialGradient(6, 6, 0.2, 6, 6, 6);
+      g.addColorStop(0, "rgba(255,253,246,0.98)");
+      g.addColorStop(0.30, `rgba(${rgb}, 0.82)`);
+      g.addColorStop(0.64, `rgba(${rgb}, 0.22)`);
+      g.addColorStop(1, `rgba(${rgb}, 0)`);
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 12, 12);
+      return sp;
+    });
+
+    // Interactive pointer & touch scatter state
+    const pointer = { x: 0, y: 0, vx: 0, vy: 0, active: false };
+    const scatterBursts = [];
+
+    function triggerScatter(clientX, clientY, power = 1.0) {
+      scatterBursts.push({
+        x: clientX * DPR,
+        y: clientY * DPR,
+        r: 12 * DPR,
+        maxR: Math.min(W, H) * (0.28 + 0.08 * power),
+        speed: 7.2 * DPR,
+        strength: 5.6 * DPR * power,
+        life: 1.0
+      });
+      if (scatterBursts.length > 6) scatterBursts.shift();
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      const nx = e.clientX * DPR;
+      const ny = e.clientY * DPR;
+      pointer.vx = pointer.active ? (nx - pointer.x) : 0;
+      pointer.vy = pointer.active ? (ny - pointer.y) : 0;
+      pointer.x = nx;
+      pointer.y = ny;
+      pointer.active = true;
+    });
+    window.addEventListener("pointerleave", () => { pointer.active = false; });
+    window.addEventListener("pointerdown", (e) => {
+      pointer.x = e.clientX * DPR;
+      pointer.y = e.clientY * DPR;
+      pointer.active = true;
+      triggerScatter(e.clientX, e.clientY, 1.15);
+    });
+    window.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length > 0) {
+        const t0 = e.touches[0];
+        pointer.x = t0.clientX * DPR;
+        pointer.y = t0.clientY * DPR;
+        pointer.active = true;
+        triggerScatter(t0.clientX, t0.clientY, 1.25);
+      }
+    }, { passive: true });
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches.length > 0) {
+        const t0 = e.touches[0];
+        const nx = t0.clientX * DPR;
+        const ny = t0.clientY * DPR;
+        pointer.vx = nx - pointer.x;
+        pointer.vy = ny - pointer.y;
+        pointer.x = nx;
+        pointer.y = ny;
+        pointer.active = true;
+      }
+    }, { passive: true });
+    window.addEventListener("touchend", () => { pointer.active = false; }, { passive: true });
+
+    // 3 Gravitational-Lensing Particle Streams:
+    // kind 0 = Tilted Equatorial Accretion Disk (sweeps in front of & behind the shadow)
+    // kind 1 = Gravitationally Lensed Photon Arches (light bent over top & under bottom of shadow)
+    // kind 2 = Wide Swirling & Lensed Cosmic Field (curves around the gravity well)
+    function spawnBHParticle(p, kind, initialSpread) {
+      const coreR = Math.min(W, H) * (W < H ? 0.088 : 0.062);
+      const maxFieldR = Math.max(W, H) * 0.62;
+      p.kind = kind;
+      p.angle = Math.random() * Math.PI * 2;
+      p.twinklePhase = Math.random() * Math.PI * 2;
+      p.ox = 0; p.oy = 0; p.ovx = 0; p.ovy = 0;
+
+      if (kind === 0) {
+        // Equatorial Accretion Disk: graceful, sweeping tilted band flowing across the front of the black hole
+        const maxDiskR = coreR * 5.4;
+        if (initialSpread) {
+          const u = Math.pow(Math.random(), 1.65);
+          p.r = coreR * 1.04 + u * (maxDiskR - coreR * 1.04);
+        } else {
+          p.r = coreR * (2.5 + Math.random() * 3.0);
+        }
+        p.angVel = 0.0011 + Math.random() * 0.0017;
+        p.pull = 0.012 + Math.random() * 0.025;
+        p.yThick = (Math.random() - 0.5) * coreR * (0.14 + (p.r / maxDiskR) * 0.34);
+        p.size = (0.34 + Math.pow(Math.random(), 2.15) * 0.68) * DPR;
+        p.baseAlpha = 0.44 + Math.random() * 0.44;
+        const c = Math.random();
+        p.spriteIdx = c < 0.32 ? 0 : (c < 0.56 ? 2 : (c < 0.74 ? 1 : (c < 0.86 ? 3 : 4)));
+      } else if (kind === 1) {
+        // Gravitationally Lensed Arches: bent light curving gracefully over the top & under the bottom
+        p.archSign = Math.random() < 0.55 ? -1 : 1;
+        const maxArchR = coreR * 2.45;
+        if (initialSpread) {
+          const u = Math.pow(Math.random(), 1.85);
+          p.r = coreR * 1.03 + u * (maxArchR - coreR * 1.03);
+        } else {
+          p.r = coreR * (1.7 + Math.random() * 0.8);
+        }
+        p.angVel = 0.0010 + Math.random() * 0.0015;
+        p.pull = 0.012 + Math.random() * 0.025;
+        p.yThick = (Math.random() - 0.5) * coreR * 0.22;
+        p.size = (0.31 + Math.pow(Math.random(), 2.2) * 0.62) * DPR;
+        p.baseAlpha = 0.34 + Math.random() * 0.42;
+        const c = Math.random();
+        p.spriteIdx = c < 0.30 ? 0 : (c < 0.52 ? 1 : (c < 0.72 ? 2 : (c < 0.88 ? 4 : 5)));
+      } else {
+        // Wide Swirling & Lensed Sky Field: blue, cyan-teal, gold, and ivory stardust bending around gravity
+        if (initialSpread) {
+          const u = Math.pow(Math.random(), 1.28);
+          p.r = coreR * 1.22 + u * (maxFieldR - coreR * 1.22);
+        } else {
+          const u = Math.pow(Math.random(), 0.72);
+          p.r = coreR * 2.8 + u * (maxFieldR - coreR * 2.8);
+        }
+        p.angVel = 0.00055 + Math.random() * 0.0011;
+        p.pull = 0.019 + Math.random() * 0.044;
+        p.ecc = 0.84 + Math.random() * 0.16;
+        p.tilt = (Math.random() - 0.5) * 0.42;
+        p.size = (0.33 + Math.pow(Math.random(), 2.05) * 0.65) * DPR;
+        p.baseAlpha = 0.34 + Math.random() * 0.44;
+        const c = Math.random();
+        p.spriteIdx = c < 0.32 ? 4 : (c < 0.58 ? 5 : (c < 0.80 ? 0 : (c < 0.92 ? 1 : 3)));
+      }
+      p.age = initialSpread ? (90 + Math.random() * 140) : 0;
+    }
+
+    function spawnMovingLine(l, randomAge) {
+      const horiz = Math.random() < 0.55;
+      l.x = Math.random() * W;
+      l.y = Math.random() * H;
+      l.angle = horiz ? ((Math.random() - 0.5) * 0.32) : (Math.PI * 0.5 + (Math.random() - 0.5) * 0.45);
+      if (Math.random() < 0.28) l.angle = (Math.random() < 0.5 ? 0.58 : -0.58);
+      l.len = Math.min(W, H) * (0.35 + Math.random() * 0.55);
+      l.vx = (Math.random() - 0.5) * 0.12 * DPR;
+      l.vy = (Math.random() - 0.5) * 0.10 * DPR;
+      l.vAngle = (Math.random() - 0.5) * 0.00020;
+      l.life = randomAge ? Math.random() * 480 : 0;
+      l.maxLife = 620 + Math.random() * 680;
+      l.width = (0.55 + Math.random() * 0.65) * DPR;
+      l.peakA = 0.12 + Math.random() * 0.22;
+      l.dashed = Math.random() < 0.4;
+    }
+
+    function spawnMovingArc(a, randomAge) {
+      a.cx = W * (0.12 + Math.random() * 0.76);
+      a.cy = H * (0.12 + Math.random() * 0.76);
+      a.r = Math.min(W, H) * (0.14 + Math.random() * 0.26);
+      a.start = Math.random() * Math.PI * 2;
+      a.span = 0.45 + Math.random() * 1.1;
+      a.vStart = (Math.random() < 0.5 ? 1 : -1) * (0.0006 + Math.random() * 0.0010);
+      a.life = randomAge ? Math.random() * 420 : 0;
+      a.maxLife = 580 + Math.random() * 580;
+      a.peakA = 0.14 + Math.random() * 0.18;
+    }
+
+    // =========================================================================
+    // 2E. HOYOVERSE CELESTIAL CAMEOS, LANTERN RITE, ALATUS PENG, SEELIES,
+    // CELESTIA & LUMINE'S SPACESHIP (Interactive Transformations on Tap!)
+    // =========================================================================
+    const easterToast = document.getElementById("easter-toast");
+    let easterToastTimer = null;
+    function showEasterToast(msg) {
+      if (!easterToast) return;
+      easterToast.textContent = `✦  ${msg}  ✦`;
+      easterToast.classList.add("is-shown");
+      clearTimeout(easterToastTimer);
+      easterToastTimer = setTimeout(() => easterToast.classList.remove("is-shown"), 3600);
+    }
+
+    // Shared transformation FX pool (expanding rings + burst motes triggered on tap)
+    const fxRings = [];
+    const fxMotes = [];
+    function spawnFxBurst(x, y, rgb, count = 24, maxR = 95, speed = 2.8) {
+      fxRings.push({ x, y, r: 8 * DPR, maxR: maxR * DPR, rgb, life: 1.0 });
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const spd = (0.7 + Math.random() * speed) * DPR;
+        fxMotes.push({
+          x, y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          rgb,
+          size: (1.1 + Math.random() * 1.9) * DPR,
+          life: 1.0,
+          decay: 0.014 + Math.random() * 0.016
+        });
+      }
+    }
+
+    // Pre-rendered Xiao Lantern Sprite
+    const lanternSprite = (() => {
+      const c = document.createElement("canvas");
+      c.width = 48; c.height = 56;
+      const g = c.getContext("2d");
+      const halo = g.createRadialGradient(24, 24, 2, 24, 24, 22);
+      halo.addColorStop(0, "rgba(255, 232, 162, 0.92)");
+      halo.addColorStop(0.36, "rgba(244, 172, 74, 0.42)");
+      halo.addColorStop(0.72, "rgba(214, 118, 46, 0.12)");
+      halo.addColorStop(1, "rgba(214, 118, 46, 0)");
+      g.fillStyle = halo;
+      g.fillRect(0, 0, 48, 56);
+
+      g.beginPath();
+      g.moveTo(17, 13); g.lineTo(31, 13); g.lineTo(33, 22);
+      g.lineTo(29, 32); g.lineTo(19, 32); g.lineTo(15, 22);
+      g.closePath();
+      const bodyGrad = g.createLinearGradient(24, 13, 24, 33);
+      bodyGrad.addColorStop(0, "rgba(255, 212, 124, 0.88)");
+      bodyGrad.addColorStop(0.55, "rgba(255, 242, 198, 0.96)");
+      bodyGrad.addColorStop(1, "rgba(232, 146, 56, 0.92)");
+      g.fillStyle = bodyGrad;
+      g.fill();
+      g.strokeStyle = "rgba(176, 102, 34, 0.78)";
+      g.lineWidth = 1.1;
+      g.stroke();
+
+      g.beginPath();
+      g.moveTo(21, 13); g.lineTo(20, 22); g.lineTo(22, 32);
+      g.moveTo(27, 13); g.lineTo(28, 22); g.lineTo(26, 32);
+      g.strokeStyle = "rgba(182, 112, 42, 0.5)";
+      g.lineWidth = 0.8;
+      g.stroke();
+
+      const flame = g.createRadialGradient(24, 24, 0.5, 24, 24, 5.5);
+      flame.addColorStop(0, "rgba(255, 255, 245, 1)");
+      flame.addColorStop(1, "rgba(255, 210, 120, 0)");
+      g.fillStyle = flame;
+      g.beginPath();
+      g.arc(24, 24, 5.5, 0, Math.PI * 2);
+      g.fill();
+
+      g.strokeStyle = "rgba(238, 182, 92, 0.65)";
+      g.lineWidth = 1.0;
+      g.beginPath();
+      g.moveTo(24, 32); g.lineTo(24, 39);
+      g.stroke();
+      return c;
+    })();
+
+    // Pre-rendered Astral Express Sprite
+    const expressSprite = (() => {
+      const c = document.createElement("canvas");
+      c.width = 280; c.height = 40;
+      const g = c.getContext("2d");
+
+      const ug = g.createLinearGradient(10, 20, 270, 20);
+      ug.addColorStop(0, "rgba(146, 216, 232, 0)");
+      ug.addColorStop(0.35, "rgba(244, 210, 136, 0.24)");
+      ug.addColorStop(0.85, "rgba(255, 244, 210, 0.42)");
+      ug.addColorStop(1, "rgba(255, 248, 226, 0)");
+      g.fillStyle = ug;
+      g.fillRect(10, 15, 260, 14);
+
+      function drawCar(x, w, isEngine) {
+        g.save();
+        g.beginPath();
+        if (isEngine) {
+          g.moveTo(x, 12);
+          g.lineTo(x + w - 16, 12);
+          g.quadraticCurveTo(x + w, 13, x + w, 21);
+          g.lineTo(x + w - 2, 26);
+          g.lineTo(x, 26);
+          g.closePath();
+        } else {
+          g.rect(x, 13, w, 13);
+        }
+        g.fillStyle = "rgba(18, 22, 36, 0.88)";
+        g.fill();
+        g.strokeStyle = "rgba(242, 212, 146, 0.92)";
+        g.lineWidth = 1.25;
+        g.stroke();
+
+        g.strokeStyle = "rgba(255, 244, 208, 0.85)";
+        g.lineWidth = 1.0;
+        g.beginPath();
+        g.moveTo(x + 2, 14);
+        g.lineTo(x + w - (isEngine ? 14 : 2), 14);
+        g.stroke();
+
+        g.fillStyle = "rgba(255, 236, 182, 0.92)";
+        const winCount = isEngine ? 3 : 6;
+        const step = (w - (isEngine ? 22 : 10)) / winCount;
+        for (let i = 0; i < winCount; i++) {
+          g.fillRect(x + 5 + i * step, 17, Math.max(3, step - 3.5), 4.2);
+        }
+
+        if (isEngine) {
+          const beam = g.createRadialGradient(x + w, 20, 1, x + w + 8, 20, 18);
+          beam.addColorStop(0, "rgba(255, 252, 238, 0.95)");
+          beam.addColorStop(0.4, "rgba(246, 214, 140, 0.45)");
+          beam.addColorStop(1, "rgba(146, 214, 228, 0)");
+          g.fillStyle = beam;
+          g.beginPath();
+          g.arc(x + w + 2, 20, 16, -0.7, 0.7);
+          g.fill();
+        }
+        g.restore();
+      }
+
+      drawCar(18, 52, false);
+      drawCar(75, 54, false);
+      drawCar(134, 54, false);
+      drawCar(193, 66, true);
+
+      g.strokeStyle = "rgba(232, 198, 128, 0.7)";
+      g.lineWidth = 1.5;
+      [70, 129, 188].forEach((cx) => {
+        g.beginPath(); g.moveTo(cx, 22); g.lineTo(cx + 5, 22); g.stroke();
+      });
+      return c;
+    })();
+
+    // Helper to pre-render Lumine's (silver-ivory & pale cyan) and Aether's (burnished gold & amber) Starships
+    function buildStarshipSprite(trimRgb, glowRgb) {
+      const c = document.createElement("canvas");
+      c.width = 112; c.height = 52;
+      const g = c.getContext("2d");
+
+      const thrust = g.createLinearGradient(4, 26, 38, 26);
+      thrust.addColorStop(0, `rgba(${glowRgb}, 0)`);
+      thrust.addColorStop(0.6, `rgba(${glowRgb}, 0.5)`);
+      thrust.addColorStop(1, "rgba(255, 250, 234, 0.92)");
+      g.fillStyle = thrust;
+      g.beginPath();
+      g.moveTo(36, 21); g.lineTo(4, 26); g.lineTo(36, 31); g.closePath();
+      g.fill();
+
+      // Sleek twin-winged starfaring hull
+      g.beginPath();
+      g.moveTo(100, 26);
+      g.lineTo(64, 18);
+      g.lineTo(38, 9);
+      g.lineTo(46, 21);
+      g.lineTo(32, 26);
+      g.lineTo(46, 31);
+      g.lineTo(38, 43);
+      g.lineTo(64, 34);
+      g.closePath();
+      g.fillStyle = "rgba(15, 20, 36, 0.88)";
+      g.fill();
+      g.strokeStyle = `rgba(${trimRgb}, 0.94)`;
+      g.lineWidth = 1.3;
+      g.stroke();
+
+      // Central starlight spine & Inteyvat/Starlight core
+      g.strokeStyle = `rgba(${trimRgb}, 0.85)`;
+      g.lineWidth = 1.0;
+      g.beginPath(); g.moveTo(40, 26); g.lineTo(90, 26); g.stroke();
+      g.fillStyle = `rgba(${glowRgb}, 0.95)`;
+      g.beginPath(); g.ellipse(70, 26, 6, 2.5, 0, 0, Math.PI * 2); g.fill();
+      return c;
+    }
+
+    const lumineShipSprite = buildStarshipSprite("238,244,255", "158,224,248");
+    const aetherShipSprite = buildStarshipSprite("246,216,144", "255,226,154");
+
+    const codexGlyphs = [];
+    const xiaoLanterns = [];
+    const seelies = [];
+    const alatusTrail = [];
+    const expressSparks = [];
+
+    const astralExpress = {
+      active: true,
+      progress: 0.24,
+      cooldown: 0,
+      dir: 1,
+      yBase: 0.17,
+      curveAmp: 0.06,
+      x: -500, y: -500,
+      warpBoost: 0 // >0 when tapped: triggers Star Rail Warp Jump!
+    };
+
+    const twinComets = {
+      active: true,
+      progress: 0.12,
+      cooldown: 0,
+      startX: 0, startY: 0, endX: 0, endY: 0, ctrlX: 0, ctrlY: 0,
+      x: -500, y: -500,
+      starfallGlow: 0,
+      trailA: [], trailB: []
+    };
+
+    // Two distinct starships: Lumine's silver-ivory vessel & Aether's golden vessel
+    const starships = [
+      { name: "lumine", sprite: lumineShipSprite, active: true, progress: 0.26, cooldown: 0, dir: -1, yBase: 0.82, x: -500, y: -500, wingsBoost: 0 },
+      { name: "aether", sprite: aetherShipSprite, active: false, progress: 0, cooldown: 11.0, dir: 1, yBase: 0.24, x: -500, y: -500, wingsBoost: 0 }
+    ];
+
+    // Floating Celestia silhouette in the far upper-right sky
+    const celestia = { x: 0, y: 0, pulse: 0 };
+
+    // Xiao's true Adeptus form: Golden-Winged Peng (Alatus)
+    const alatusBird = {
+      angle: 0.65,
+      x: -500, y: -500,
+      prevX: 0, prevY: 0,
+      yakshaBoost: 0 // >0 when tapped: Bane of All Evil jade dash & sigil burst!
+    };
+
+    function spawnXiaoLantern(l, randomY) {
+      let nx;
+      if (Math.random() < 0.78) {
+        nx = Math.random() < 0.5 ? (0.03 + Math.random() * 0.29) : (0.68 + Math.random() * 0.29);
+      } else {
+        nx = 0.24 + Math.random() * 0.52;
+      }
+      l.x = nx * W;
+      l.y = randomY ? (Math.random() * H) : (H + (24 + Math.random() * 60) * DPR);
+      l.vy = -(0.10 + Math.random() * 0.17) * DPR;
+      l.swayAmp = (8 + Math.random() * 18) * DPR;
+      l.swaySpeed = 0.24 + Math.random() * 0.36;
+      l.phase = Math.random() * Math.PI * 2;
+      l.scale = (0.36 + Math.random() * 0.52) * DPR;
+      l.alpha = 0.54 + Math.random() * 0.42;
+      l.wishBoost = 0; // >0 when tapped: ascends brightly as a Wish Blossom!
+      l.ox = 0; l.oy = 0; l.ovx = 0; l.ovy = 0;
+    }
+
+    function initHoyoverseElements() {
+      codexGlyphs.length = 0;
+      const glyphSpots = [
+        { x: 0.13, y: 0.34, type: "triquetra", r: 34 },
+        { x: 0.85, y: 0.28, type: "primogem", r: 24 },
+        { x: 0.84, y: 0.78, type: "triquetra", r: 30 },
+        { x: 0.17, y: 0.74, type: "primogem", r: 22 },
+        { x: 0.30, y: 0.15, type: "primogem", r: 18 },
+        { x: 0.72, y: 0.86, type: "triquetra", r: 26 },
+        { x: 0.08, y: 0.56, type: "mora", r: 24 },
+        { x: 0.91, y: 0.52, type: "primogem", r: 20 },
+        { x: 0.25, y: 0.88, type: "triquetra", r: 22 },
+        { x: 0.66, y: 0.13, type: "mora", r: 22 }
+      ];
+      glyphSpots.forEach((sp, i) => {
+        codexGlyphs.push({
+          x: sp.x * W, y: sp.y * H,
+          type: sp.type, r: sp.r * DPR,
+          rot: i * 0.9, vRot: (i % 2 === 0 ? 1 : -1) * (0.00055 + i * 0.00008),
+          phase: i * 1.4,
+          resonate: 0
+        });
+      });
+
+      xiaoLanterns.length = 0;
+      for (let i = 0; i < 42; i++) {
+        const l = {};
+        spawnXiaoLantern(l, true);
+        xiaoLanterns.push(l);
+      }
+
+      // 3 Wandering Seelies (Anemo Teal, Electro Violet-Gold, Warm Gold)
+      seelies.length = 0;
+      const seelieColors = ["132,232,226", "202,168,248", "252,222,146"];
+      for (let i = 0; i < 3; i++) {
+        seelies.push({
+          angle: i * 2.1 + 0.4,
+          rx: W * (0.28 + i * 0.07),
+          ry: H * (0.24 + i * 0.06),
+          speed: (i % 2 === 0 ? 1 : -1) * (0.0021 + i * 0.0005),
+          rgb: seelieColors[i],
+          x: 0, y: 0,
+          spinBoost: 0,
+          trail: []
+        });
+      }
+
+      celestia.x = W * 0.77;
+      celestia.y = H * 0.16;
+
+      // Initialize Twin Comets trajectory
+      twinComets.startX = -0.04 * W;
+      twinComets.endX = 1.04 * W;
+      twinComets.startY = 0.14 * H;
+      twinComets.endY = 0.74 * H;
+      twinComets.ctrlX = 0.52 * W;
+      twinComets.ctrlY = 0.12 * H;
+
+      alatusTrail.length = 0;
+      expressSparks.length = 0;
+    }
+
+    function initSceneEntities() {
+      bgStars.length = 0;
+      const hues = ["255,248,232", "244,218,152", "184,218,224", "224,230,245"];
+      for (let i = 0; i < 360; i++) {
+        bgStars.push({
+          x: Math.random() * W, y: Math.random() * H,
+          r: (Math.random() < 0.88 ? 0.5 + Math.random() * 0.8 : 1.2 + Math.random() * 0.9) * DPR,
+          rgb: hues[i % hues.length], a: 0.12 + Math.random() * 0.52,
+          phase: Math.random() * Math.PI * 2, speed: 0.4 + Math.random() * 1.2, depth: 0.25 + Math.random() * 0.9
+        });
+      }
+
+      bhParticles.length = 0;
+      for (let i = 0; i < 22000; i++) {
+        const p = {};
+        const kind = i < 10000 ? 0 : (i < 16600 ? 1 : 2);
+        spawnBHParticle(p, kind, true);
+        bhParticles.push(p);
+      }
+
+      movingLines.length = 0;
+      for (let i = 0; i < 48; i++) {
+        const l = {};
+        spawnMovingLine(l, true);
+        movingLines.push(l);
+      }
+
+      movingArcs.length = 0;
+      for (let i = 0; i < 18; i++) {
+        const a = {};
+        spawnMovingArc(a, true);
+        movingArcs.push(a);
+      }
+
+      initHoyoverseElements();
+    }
+
+    function resize() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const cssW = Math.max(1, Math.round(rect.width || window.innerWidth));
+      const cssH = Math.max(1, Math.round(rect.height || window.innerHeight));
+      W = canvas.width = Math.round(cssW * DPR);
+      H = canvas.height = Math.round(cssH * DPR);
+      CX = W * 0.5;
+      CY = H * (W < H ? 0.47 : 0.48);
+      BASE_R = Math.min(W, H) * (W < H ? 0.41 : 0.34);
+      // Keep clickable black-hole hotspot matched 1:1 to coreR on phones & tablets
+      if (bhBtn) {
+        const holeCss = Math.round((Math.min(cssW, cssH) * (cssW < cssH ? 0.088 : 0.062)) * 2.4);
+        bhBtn.style.width = `${holeCss}px`;
+        bhBtn.style.height = `${holeCss}px`;
+        bhBtn.style.top = cssW < cssH ? "47%" : "48%";
+      }
+      initSceneEntities();
+    }
+    window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", () => setTimeout(resize, 120));
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
+    resize();
+
+    // 6 Unlabelled Star Buttons
+    const starBtns = PLATES.map((p, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "star-btn";
+      btn.setAttribute("aria-label", `${p.roman}. ${p.label}`);
+      btn.innerHTML = `
+        <span class="star-halo" style="animation-delay:${idx * 0.55}s"></span>
+        <span class="star-reticle"></span>
+        <svg width="20" height="20" viewBox="-12 -12 24 24" aria-hidden="true">
+          <path d="M 0 -10 Q 1.7 -1.7 10 0 Q 1.7 1.7 0 10 Q -1.7 1.7 -10 0 Q -1.7 -1.7 0 -10 Z" fill="#FFF9E8"/>
+        </svg>
+      `;
+      btn.addEventListener("mouseenter", (e) => {
+        hoveredIdx = idx;
+        playChime(idx);
+        whisperTip.textContent = `✦ ${p.roman} · ${p.label}`;
+        whisperTip.classList.add("is-visible");
+        positionTip(e);
+      });
+      btn.addEventListener("mousemove", positionTip);
+      btn.addEventListener("mouseleave", () => {
+        hoveredIdx = -1;
+        whisperTip.classList.remove("is-visible");
+      });
+      btn.addEventListener("click", () => openLog(idx));
+      interactiveLayer.appendChild(btn);
+      return btn;
+    });
+
+    // Black Hole Centerpiece Hover & Click (Opens Socials!)
+    bhBtn.addEventListener("mouseenter", (e) => {
+      hoveredBH = true;
+      playChime(5);
+      whisperTip.textContent = "✦ Event Horizon · Socials";
+      whisperTip.classList.add("is-visible");
+      positionTip(e);
+    });
+    bhBtn.addEventListener("mousemove", positionTip);
+    bhBtn.addEventListener("mouseleave", () => {
+      hoveredBH = false;
+      whisperTip.classList.remove("is-visible");
+    });
+    bhBtn.addEventListener("click", openSocials);
+
+    function positionTip(e) {
+      whisperTip.style.left = `${e.clientX}px`;
+      whisperTip.style.top = `${e.clientY}px`;
+    }
+
+    // 3D Rotation & Perspective Projection
+    function rot3D(x, y, z, rx, ry, rz) {
+      let y1 = y * Math.cos(rx) - z * Math.sin(rx);
+      let z1 = y * Math.sin(rx) + z * Math.cos(rx);
+      let x2 = x * Math.cos(ry) + z1 * Math.sin(ry);
+      let z2 = -x * Math.sin(ry) + z1 * Math.cos(ry);
+      let x3 = x2 * Math.cos(rz) - y1 * Math.sin(rz);
+      let y3 = x2 * Math.sin(rz) + y1 * Math.cos(rz);
+      return [x3, y3, z2];
+    }
+
+    function project(x, y, z) {
+      const fov = BASE_R * 3.1;
+      const scale = fov / (fov + z);
+      return { sx: CX + x * scale, sy: CY + y * scale, scale, z };
+    }
+
+    const RINGS = [
+      { rScale: 1.00, rx: 0.42, ry: 0.18, rz: 0.0, vrX: 0.00022, vrY: 0.00058, vrZ: 0.00092, rgb: "226,195,130", ticks: 72, beads: 36, dashed: false, w: 1.25 },
+      { rScale: 0.84, rx: -0.68, ry: 0.45, rz: 0.3, vrX: -0.00034, vrY: -0.00068, vrZ: -0.00108, rgb: "214,178,110", ticks: 48, beads: 24, dashed: false, w: 1.05 },
+      { rScale: 0.66, rx: 1.05, ry: -0.32, rz: 0.6, vrX: 0.00046, vrY: 0.00078, vrZ: 0.00128, rgb: "152,202,194", ticks: 36, beads: 18, dashed: true, w: 0.95 },
+      { rScale: 1.22, rx: 0.24, ry: -0.22, rz: 0.1, vrX: 0.00014, vrY: -0.00038, vrZ: 0.00046, rgb: "214,178,110", ticks: 96, beads: 0, dashed: true, w: 0.85 },
+      { rScale: 0.48, rx: -0.95, ry: -0.65, rz: 0.9, vrX: -0.00058, vrY: 0.00086, vrZ: -0.00142, rgb: "242,216,154", ticks: 24, beads: 12, dashed: false, w: 0.8 }
+    ];
+
+    let camRx = 0, camRy = 0, tCamRx = 0, tCamRy = 0;
+    window.addEventListener("mousemove", (e) => {
+      tCamRy = (e.clientX / window.innerWidth - 0.5) * 0.48;
+      tCamRx = (e.clientY / window.innerHeight - 0.5) * 0.36;
+    });
+
+    function drawFadingLine(x1, y1, x2, y2, rgb, peakAlpha, width, dashed = false) {
+      const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+      grad.addColorStop(0, `rgba(${rgb}, 0)`);
+      grad.addColorStop(0.24, `rgba(${rgb}, ${(peakAlpha * 0.72).toFixed(3)})`);
+      grad.addColorStop(0.5, `rgba(${rgb}, ${peakAlpha.toFixed(3)})`);
+      grad.addColorStop(0.76, `rgba(${rgb}, ${(peakAlpha * 0.72).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.save();
+      if (dashed) ctx.setLineDash([5 * DPR, 7 * DPR]);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Shared Transformation FX (expanding harmonic rings + burst motes)
+    function drawEasterFX(dt) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (let i = fxRings.length - 1; i >= 0; i--) {
+        const r = fxRings[i];
+        r.r += (r.maxR - r.r) * Math.min(1, 0.09 * dt) + 0.8 * DPR * dt;
+        r.life -= 0.022 * dt;
+        if (r.life <= 0) { fxRings.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(${r.rgb}, ${(r.life * 0.75).toFixed(3)})`;
+        ctx.lineWidth = (1.1 + r.life * 1.8) * DPR;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      for (let i = fxMotes.length - 1; i >= 0; i--) {
+        const m = fxMotes[i];
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        m.vx *= Math.pow(0.96, dt);
+        m.vy *= Math.pow(0.96, dt);
+        m.life -= m.decay * dt;
+        if (m.life <= 0) { fxMotes.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(${m.rgb}, ${(m.life * 0.9).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.size * (0.4 + 0.6 * m.life), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Draw Distant Floating Celestia Silhouette (Engraved Da Vinci Sky Island)
+    function drawCelestia(t, dt) {
+      if (celestia.pulse > 0) celestia.pulse = Math.max(0, celestia.pulse - 0.016 * dt);
+      const cx = celestia.x - camRy * 14;
+      const cy = celestia.y - camRx * 10 + Math.sin(t * 0.5) * 3 * DPR;
+      const s = 1.0 * DPR;
+      const glow = 0.24 + 0.08 * Math.sin(t * 0.7) + celestia.pulse * 0.65;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      // Soft halo behind floating island
+      const h = ctx.createRadialGradient(0, 0, 2, 0, 0, 48 * s);
+      h.addColorStop(0, `rgba(255, 244, 210, ${(glow * 0.45).toFixed(3)})`);
+      h.addColorStop(0.55, `rgba(148, 206, 242, ${(glow * 0.22).toFixed(3)})`);
+      h.addColorStop(1, "rgba(148, 206, 242, 0)");
+      ctx.fillStyle = h;
+      ctx.beginPath();
+      ctx.arc(0, 0, 48 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Engraved floating island base & twin cathedral spires
+      ctx.strokeStyle = `rgba(242, 218, 162, ${Math.min(0.95, glow + 0.14).toFixed(3)})`;
+      ctx.lineWidth = 0.95 * s;
+      ctx.beginPath();
+      ctx.moveTo(-28 * s, 2 * s);
+      ctx.lineTo(-14 * s, 11 * s);
+      ctx.lineTo(0, 15 * s);
+      ctx.lineTo(15 * s, 10 * s);
+      ctx.lineTo(28 * s, 2 * s);
+      ctx.lineTo(14 * s, 0);
+      ctx.lineTo(7 * s, -15 * s);
+      ctx.lineTo(3 * s, -4 * s);
+      ctx.lineTo(0, -22 * s);
+      ctx.lineTo(-4 * s, -5 * s);
+      ctx.lineTo(-9 * s, -13 * s);
+      ctx.lineTo(-15 * s, 0);
+      ctx.closePath();
+      ctx.stroke();
+
+      // When tapped: descending golden Celestial Nail beam!
+      if (celestia.pulse > 0.05) {
+        const beamH = H * 0.38 * celestia.pulse;
+        const bg = ctx.createLinearGradient(0, 14 * s, 0, 14 * s + beamH);
+        bg.addColorStop(0, `rgba(255, 246, 212, ${(celestia.pulse * 0.72).toFixed(3)})`);
+        bg.addColorStop(0.5, `rgba(148, 216, 242, ${(celestia.pulse * 0.35).toFixed(3)})`);
+        bg.addColorStop(1, "rgba(148, 216, 242, 0)");
+        ctx.strokeStyle = bg;
+        ctx.lineWidth = (2.4 * celestia.pulse) * DPR;
+        ctx.beginPath();
+        ctx.moveTo(0, 14 * s);
+        ctx.lineTo(0, 14 * s + beamH);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Draw Triquetra, Mora & 4-Point Primogem Codex Glyphs (spin & resonate when tapped!)
+    function drawCodexGlyphs(t, dt) {
+      for (let i = 0; i < codexGlyphs.length; i++) {
+        const g = codexGlyphs[i];
+        if (g.resonate > 0) g.resonate = Math.max(0, g.resonate - 0.018 * dt);
+        g.rot += g.vRot * (1 + g.resonate * 16) * dt;
+        const a = Math.min(0.92, 0.10 + 0.09 * (0.5 + 0.5 * Math.sin(t * 0.55 + g.phase)) + g.resonate * 0.72);
+        const gx = g.x - camRy * 22;
+        const gy = g.y - camRx * 18;
+        const scale = 1 + g.resonate * 0.28;
+
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.rotate(g.rot);
+        ctx.scale(scale, scale);
+        ctx.strokeStyle = g.resonate > 0.1
+          ? `rgba(255, 244, 206, ${a.toFixed(3)})`
+          : `rgba(226, 195, 130, ${a.toFixed(3)})`;
+        ctx.lineWidth = (0.85 + g.resonate * 0.9) * DPR;
+
+        if (g.type === "triquetra" || g.type === "mora") {
+          ctx.beginPath();
+          ctx.arc(0, 0, g.r * 0.86, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let k = 0; k < 3; k++) {
+            ctx.save();
+            ctx.rotate((k * Math.PI * 2) / 3);
+            ctx.beginPath();
+            ctx.arc(0, -g.r * 0.42, g.r * 0.62, Math.PI * 0.18, Math.PI * 0.82);
+            ctx.stroke();
+            ctx.restore();
+          }
+          if (g.type === "mora") {
+            ctx.beginPath();
+            ctx.arc(0, 0, g.r * 0.16, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        } else {
+          const r = g.r;
+          const ir = r * 0.24;
+          ctx.beginPath();
+          for (let k = 0; k < 8; k++) {
+            const ang = (k * Math.PI) / 4;
+            const rad = k % 2 === 0 ? r : ir;
+            if (k === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+          }
+          ctx.closePath();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 1.18, 0, Math.PI * 2);
+          ctx.setLineDash([3 * DPR, 6 * DPR]);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // Draw 3 Wandering Genshin Seelies (loop-de-loop & sparkle when tapped!)
+    function drawSeelies(t, dt) {
+      for (let i = 0; i < seelies.length; i++) {
+        const s = seelies[i];
+        if (s.spinBoost > 0) s.spinBoost = Math.max(0, s.spinBoost - 0.015 * dt);
+        s.angle += s.speed * (1 + s.spinBoost * 4.5) * dt;
+        const loopOff = s.spinBoost > 0 ? Math.sin(s.spinBoost * Math.PI * 4) * 26 * DPR : 0;
+        const x = CX + Math.cos(s.angle) * s.rx + Math.sin(s.angle * 3) * 18 * DPR + loopOff - camRy * 26;
+        const y = CY + Math.sin(s.angle) * s.ry + Math.cos(s.angle * 2) * 16 * DPR - camRx * 20;
+        s.x = x; s.y = y;
+
+        s.trail.push({ x, y });
+        if (s.trail.length > 24) s.trail.shift();
+
+        ctx.save();
+        for (let k = 1; k < s.trail.length; k++) {
+          const r = k / s.trail.length;
+          ctx.strokeStyle = `rgba(${s.rgb}, ${(r * (0.34 + s.spinBoost * 0.45)).toFixed(3)})`;
+          ctx.lineWidth = (0.7 + r * 2.2) * DPR;
+          ctx.beginPath();
+          ctx.moveTo(s.trail[k - 1].x, s.trail[k - 1].y);
+          ctx.lineTo(s.trail[k].x, s.trail[k].y);
+          ctx.stroke();
+        }
+        const rad = (7.5 + s.spinBoost * 4.5) * DPR;
+        const sg = ctx.createRadialGradient(x, y, 0.5, x, y, rad);
+        sg.addColorStop(0, "rgba(255, 255, 250, 0.96)");
+        sg.addColorStop(0.38, `rgba(${s.rgb}, 0.72)`);
+        sg.addColorStop(1, `rgba(${s.rgb}, 0)`);
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(x, y, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Draw 42 Drifting Lantern Rite Xiao Lanterns (transform into radiant ascending Wish Blossoms on tap!)
+    function drawXiaoLanterns(t, dt) {
+      const coreAvoid = Math.min(W, H) * 0.16;
+      const ptrR = 110 * DPR;
+      const ptrRSq = ptrR * ptrR;
+
+      for (let i = 0; i < xiaoLanterns.length; i++) {
+        const l = xiaoLanterns[i];
+        if (l.wishBoost > 0) l.wishBoost = Math.max(0, l.wishBoost - 0.012 * dt);
+        l.y += l.vy * (1 + l.wishBoost * 5.2) * dt;
+        const swayX = Math.sin(t * l.swaySpeed + l.phase) * l.swayAmp;
+
+        if (pointer.active) {
+          const dx = (l.x + swayX + l.ox) - pointer.x;
+          const dy = (l.y + l.oy) - pointer.y;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < ptrRSq && dSq > 1) {
+            const d = Math.sqrt(dSq);
+            const f = (1 - d / ptrR) * 0.7 * DPR * dt;
+            l.ovx += (dx / d) * f;
+            l.ovy += (dy / d) * f;
+          }
+        }
+        l.ox += l.ovx * dt;
+        l.oy += l.ovy * dt;
+        l.ovx *= Math.pow(0.92, dt);
+        l.ovy *= Math.pow(0.92, dt);
+        l.ox *= Math.pow(0.975, dt);
+        l.oy *= Math.pow(0.975, dt);
+
+        if (l.y < -60 * DPR) {
+          spawnXiaoLantern(l, false);
+          continue;
+        }
+
+        const sx = l.x + swayX + l.ox - camRy * 28;
+        const sy = l.y + l.oy - camRx * 22;
+        l.sx = sx; l.sy = sy;
+
+        const distC = Math.hypot(sx - CX, sy - CY);
+        const centerFade = Math.min(1, Math.max(0.14, (distC - coreAvoid * 0.75) / (coreAvoid * 0.85)));
+        const topFade = Math.min(1, Math.max(0, sy / (H * 0.14)));
+        const botFade = Math.min(1, Math.max(0, (H - sy) / (H * 0.12)));
+        const flicker = 0.86 + 0.14 * Math.sin(t * 2.8 + l.phase * 2.1);
+        const alpha = Math.min(1, l.alpha * centerFade * topFade * botFade * flicker + l.wishBoost * 0.45);
+        if (alpha <= 0.02) continue;
+
+        const scaleMult = 1 + l.wishBoost * 0.65;
+        const w = 48 * l.scale * scaleMult;
+        const h = 56 * l.scale * scaleMult;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(lanternSprite, sx - w * 0.5, sy - h * 0.5, w, h);
+        ctx.restore();
+      }
+    }
+
+    // Draw Xiao's True Adeptus Form: Golden-Winged Peng (Alatus Nemeseos in-game silhouette, dark teal + jade + gold + violet forehead diamond)
+    function drawAlatusPeng(t, dt) {
+      if (alatusBird.yakshaBoost > 0) alatusBird.yakshaBoost = Math.max(0, alatusBird.yakshaBoost - 0.010 * dt);
+      // Slow, majestic, intentional soaring flight with gentle glide cadence
+      alatusBird.angle += 0.00175 * (1 + alatusBird.yakshaBoost * 3.2) * dt;
+      const a = alatusBird.angle;
+      const rx = W < H ? W * 0.41 : W * 0.37;
+      const ry = W < H ? Math.min(H * 0.32, W * 0.48) : H * 0.34;
+      const x = CX + Math.cos(a) * rx + Math.sin(a * 2) * (W * 0.035) - camRy * 32;
+      const y = CY + Math.sin(a) * ry * 0.88 - Math.cos(a * 2) * (H * 0.025) - camRx * 24;
+
+      const heading = Math.atan2(y - alatusBird.prevY, x - alatusBird.prevX);
+      alatusBird.prevX = alatusBird.x = x;
+      alatusBird.prevY = alatusBird.y = y;
+
+      alatusTrail.push({ x, y });
+      if (alatusTrail.length > 56) alatusTrail.shift();
+
+      ctx.save();
+      // Silky jade-teal & warm gold adeptal wind wake
+      for (let i = 1; i < alatusTrail.length; i++) {
+        const pt = alatusTrail[i];
+        const prev = alatusTrail[i - 1];
+        const ratio = i / alatusTrail.length;
+        const boost = 1 + alatusBird.yakshaBoost * 1.1;
+        ctx.strokeStyle = i % 3 === 0
+          ? `rgba(246, 212, 134, ${Math.min(0.85, ratio * 0.28 * boost).toFixed(3)})`
+          : `rgba(104, 224, 206, ${Math.min(0.88, ratio * 0.34 * boost).toFixed(3)})`;
+        ctx.lineWidth = (0.5 + ratio * 2.1 * boost) * DPR;
+        ctx.beginPath();
+        ctx.moveTo(prev.x, prev.y);
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+      }
+
+      ctx.translate(x, y);
+      ctx.rotate(heading);
+      const s = (1.18 + alatusBird.yakshaBoost * 0.32) * DPR;
+      // Slow, regal wingbeat with graceful gliding pause at the top of the stroke
+      const rawBeat = Math.sin(t * (2.05 + alatusBird.yakshaBoost * 3.4));
+      const flap = rawBeat * 0.72 + Math.sin(t * 2.05) * 0.28;
+      const span = (24 + flap * 7.5) * s;
+      const sweep = (-5 + flap * 4.5) * s;
+
+      // Soft Anemo jade-and-gold adeptal aura
+      const aura = ctx.createRadialGradient(0, 0, 1, 0, 0, 32 * s);
+      aura.addColorStop(0, `rgba(118, 238, 218, ${(0.34 + alatusBird.yakshaBoost * 0.42).toFixed(3)})`);
+      aura.addColorStop(0.5, `rgba(244, 208, 128, ${(0.14 + alatusBird.yakshaBoost * 0.22).toFixed(3)})`);
+      aura.addColorStop(1, "rgba(104, 224, 206, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, 32 * s, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Three long, flowing Peng tail plumes (central jade-gold + twin outer dark-teal ribbons with diamond tips)
+      const tailWave = Math.sin(t * 2.2) * 3.5 * s;
+      const drawPlume = (yEnd, len, rgb, w) => {
+        ctx.strokeStyle = rgb;
+        ctx.lineWidth = w * s;
+        ctx.beginPath();
+        ctx.moveTo(-10 * s, 0);
+        ctx.bezierCurveTo(-18 * s, yEnd * 0.5 + tailWave, -len * 0.72, yEnd - tailWave * 0.7, -len, yEnd);
+        ctx.stroke();
+        // Delicate diamond plume tip
+        ctx.fillStyle = "rgba(248, 220, 146, 0.9)";
+        ctx.beginPath();
+        ctx.moveTo(-len - 3.2 * s, yEnd);
+        ctx.lineTo(-len, yEnd - 1.5 * s);
+        ctx.lineTo(-len + 2.5 * s, yEnd);
+        ctx.lineTo(-len, yEnd + 1.5 * s);
+        ctx.closePath();
+        ctx.fill();
+      };
+      drawPlume(-6.5 * s, 32 * s, "rgba(62, 168, 164, 0.78)", 1.2);
+      drawPlume(0, 38 * s, "rgba(138, 240, 222, 0.88)", 1.45);
+      drawPlume(6.5 * s, 32 * s, "rgba(62, 168, 164, 0.78)", 1.2);
+
+      // Swept-back, multi-feathered Peng wings (both sides: dark turquoise upper plumage + glowing jade pinion tips + golden wing coverts)
+      for (let side = -1; side <= 1; side += 2) {
+        const yS = side * span;
+        // Main dark-turquoise / deep-jade wing silhouette with scalloped primary feathers
+        const wg = ctx.createLinearGradient(4 * s, 0, -14 * s, yS);
+        wg.addColorStop(0, "rgba(26, 78, 84, 0.94)");
+        wg.addColorStop(0.52, "rgba(52, 152, 150, 0.92)");
+        wg.addColorStop(0.84, "rgba(128, 236, 216, 0.94)");
+        wg.addColorStop(1, "rgba(248, 222, 148, 0.96)");
+        ctx.fillStyle = wg;
+        ctx.strokeStyle = "rgba(246, 216, 142, 0.88)";
+        ctx.lineWidth = 0.95 * s;
+
+        ctx.beginPath();
+        ctx.moveTo(5 * s, side * 2.2 * s);
+        ctx.quadraticCurveTo(sweep + 7 * s, yS * 0.52, -4 * s, yS * 0.96);
+        // 4 Distinct fanned primary pinion feather tips (classic Alatus Nemeseos silhouette)
+        ctx.lineTo(-10 * s, yS * 1.04);
+        ctx.lineTo(-7.5 * s, yS * 0.80);
+        ctx.lineTo(-13.5 * s, yS * 0.84);
+        ctx.lineTo(-9.5 * s, yS * 0.60);
+        ctx.lineTo(-15.0 * s, yS * 0.62);
+        ctx.lineTo(-10.2 * s, yS * 0.38);
+        ctx.lineTo(-14.5 * s, yS * 0.36);
+        ctx.quadraticCurveTo(-9 * s, side * 5 * s, -9 * s, side * 2 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Golden inner wing covert band ("Golden-Winged Peng" accent)
+        ctx.strokeStyle = "rgba(250, 222, 146, 0.82)";
+        ctx.lineWidth = 1.15 * s;
+        ctx.beginPath();
+        ctx.moveTo(3 * s, side * 2.8 * s);
+        ctx.quadraticCurveTo(sweep + 1.5 * s, yS * 0.42, -7 * s, yS * 0.64);
+        ctx.stroke();
+      }
+
+      // Regal Peng body, swept crown crest, sharp golden raptor beak & Xiao's violet forehead diamond
+      ctx.fillStyle = "rgba(24, 68, 74, 0.96)";
+      ctx.strokeStyle = "rgba(246, 214, 138, 0.92)";
+      ctx.lineWidth = 1.0 * s;
+      ctx.beginPath();
+      ctx.moveTo(15.5 * s, 0); // hooked golden raptor beak tip
+      ctx.quadraticCurveTo(10.5 * s, -2.8 * s, 6 * s, -3.2 * s);
+      ctx.lineTo(1.5 * s, -5.0 * s); // swept crown crest feather
+      ctx.lineTo(3.2 * s, -2.5 * s);
+      ctx.quadraticCurveTo(-3 * s, -3.4 * s, -11 * s, 0);
+      ctx.quadraticCurveTo(-3 * s, 3.4 * s, 3.2 * s, 2.5 * s);
+      ctx.lineTo(1.5 * s, 5.0 * s);
+      ctx.lineTo(6 * s, 3.2 * s);
+      ctx.quadraticCurveTo(10.5 * s, 2.8 * s, 15.5 * s, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Golden beak & breast highlight
+      ctx.fillStyle = "rgba(250, 216, 132, 0.95)";
+      ctx.beginPath();
+      ctx.moveTo(15.5 * s, 0);
+      ctx.lineTo(10.8 * s, -1.6 * s);
+      ctx.lineTo(10.8 * s, 1.6 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      // Iconic violet diamond forehead mark (Xiao's signature detail)
+      ctx.fillStyle = "rgba(182, 132, 255, 0.95)";
+      ctx.beginPath();
+      ctx.moveTo(9.4 * s, 0);
+      ctx.lineTo(7.9 * s, -1.1 * s);
+      ctx.lineTo(6.4 * s, 0);
+      ctx.lineTo(7.9 * s, 1.1 * s);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Draw Honkai: Star Rail Astral Express : Tap triggers Star Rail Warp Jump!
+    function drawAstralExpress(t, dt) {
+      if (!astralExpress.active) {
+        astralExpress.cooldown -= dt / 60;
+        if (astralExpress.cooldown <= 0) {
+          astralExpress.active = true;
+          astralExpress.progress = 0;
+          astralExpress.warpBoost = 0;
+          astralExpress.dir = Math.random() < 0.5 ? 1 : -1;
+          astralExpress.yBase = Math.random() < 0.55 ? (0.14 + Math.random() * 0.10) : (0.76 + Math.random() * 0.10);
+          astralExpress.curveAmp = (Math.random() < 0.5 ? 1 : -1) * (0.04 + Math.random() * 0.04);
+        }
+        return;
+      }
+
+      if (astralExpress.warpBoost > 0) astralExpress.warpBoost = Math.max(0, astralExpress.warpBoost - 0.015 * dt);
+      astralExpress.progress += 0.00068 * (1 + astralExpress.warpBoost * 5.0) * dt;
+      const p = astralExpress.progress;
+      if (p >= 1.0) {
+        astralExpress.active = false;
+        astralExpress.cooldown = 16 + Math.random() * 8;
+        astralExpress.x = -500;
+        astralExpress.y = -500;
+        return;
+      }
+
+      const railPt = (u) => {
+        const x = astralExpress.dir > 0 ? (-0.12 + u * 1.24) * W : (1.12 - u * 1.24) * W;
+        const y = (astralExpress.yBase + Math.sin(u * Math.PI) * astralExpress.curveAmp) * H;
+        return [x, y];
+      };
+
+      const env = Math.sin(p * Math.PI);
+      const [tx, ty] = railPt(p);
+      const [tx2, ty2] = railPt(Math.min(1, p + 0.01));
+      const ang = Math.atan2(ty2 - ty, tx2 - tx);
+      astralExpress.x = tx;
+      astralExpress.y = ty;
+
+      ctx.save();
+      const segs = 28;
+      const uStart = Math.max(0, p - 0.36);
+      const uEnd = Math.min(1, p + 0.18);
+      ctx.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const u = uStart + (uEnd - uStart) * (i / segs);
+        const [rx, ry] = railPt(u);
+        if (i === 0) ctx.moveTo(rx, ry);
+        else ctx.lineTo(rx, ry);
+      }
+      const [sx1, sy1] = railPt(uStart);
+      const [sx2, sy2] = railPt(uEnd);
+      const railGrad = ctx.createLinearGradient(sx1, sy1, sx2, sy2);
+      const wb = astralExpress.warpBoost;
+      railGrad.addColorStop(0, "rgba(156, 214, 232, 0)");
+      railGrad.addColorStop(0.55, `rgba(${wb > 0.1 ? "158, 234, 255" : "244, 216, 152"}, ${Math.min(0.95, (0.46 + wb * 0.5) * env).toFixed(3)})`);
+      railGrad.addColorStop(0.82, `rgba(255, 248, 228, ${Math.min(1, (0.62 + wb * 0.4) * env).toFixed(3)})`);
+      railGrad.addColorStop(1, "rgba(156, 214, 232, 0)");
+      ctx.strokeStyle = railGrad;
+      ctx.lineWidth = (1.6 + wb * 2.8) * DPR;
+      ctx.stroke();
+
+      ctx.translate(0, 4.5 * DPR);
+      ctx.lineWidth = 0.75 * DPR;
+      ctx.stroke();
+      ctx.restore();
+
+      if (Math.random() < (0.45 + wb * 0.55)) {
+        expressSparks.push({
+          x: tx - Math.cos(ang) * 45 * DPR + (Math.random() - 0.5) * 10 * DPR,
+          y: ty - Math.sin(ang) * 45 * DPR + (Math.random() - 0.5) * 10 * DPR,
+          vx: -Math.cos(ang) * (0.5 + wb * 2.2 + Math.random() * 0.8) * DPR,
+          vy: (Math.random() - 0.5) * 0.5 * DPR,
+          life: 1.0,
+          size: (0.8 + Math.random() * 1.5) * DPR,
+          rgb: wb > 0.15 ? "158, 234, 255" : "252, 236, 188"
+        });
+      }
+      for (let i = expressSparks.length - 1; i >= 0; i--) {
+        const sp = expressSparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.life -= 0.022 * dt;
+        if (sp.life <= 0) { expressSparks.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(${sp.rgb}, ${(sp.life * 0.75).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(ang);
+      if (astralExpress.dir < 0) ctx.scale(1, -1);
+      const scale = (0.72 + wb * 0.14) * DPR;
+      ctx.globalAlpha = Math.min(0.98, env * 1.45);
+      ctx.drawImage(expressSprite, -140 * scale, -22 * scale, 280 * scale, 40 * scale);
+      ctx.restore();
+    }
+
+    // Draw Genshin Impact Traveler's Twin Golden Comets : Tap triggers 5-Star Wish Starfall Flare!
+    function drawTwinComets(t, dt) {
+      if (!twinComets.active) {
+        twinComets.cooldown -= dt / 60;
+        if (twinComets.cooldown <= 0) {
+          twinComets.active = true;
+          twinComets.progress = 0;
+          twinComets.starfallGlow = 0;
+          twinComets.trailA.length = 0;
+          twinComets.trailB.length = 0;
+          const leftToRight = Math.random() < 0.5;
+          twinComets.startX = leftToRight ? -0.05 * W : 1.05 * W;
+          twinComets.endX = leftToRight ? 1.05 * W : -0.05 * W;
+          twinComets.startY = (0.08 + Math.random() * 0.22) * H;
+          twinComets.endY = (0.58 + Math.random() * 0.30) * H;
+          twinComets.ctrlX = W * (0.35 + Math.random() * 0.3);
+          twinComets.ctrlY = H * (0.10 + Math.random() * 0.16);
+        }
+        return;
+      }
+
+      if (twinComets.starfallGlow > 0) twinComets.starfallGlow = Math.max(0, twinComets.starfallGlow - 0.018 * dt);
+      twinComets.progress += 0.0020 * (1 + twinComets.starfallGlow * 1.3) * dt;
+      const u = twinComets.progress;
+      if (u >= 1.08) {
+        twinComets.active = false;
+        twinComets.cooldown = 12 + Math.random() * 6;
+        twinComets.x = -500;
+        twinComets.y = -500;
+        return;
+      }
+
+      const inv = 1 - u;
+      const bx = inv * inv * twinComets.startX + 2 * inv * u * twinComets.ctrlX + u * u * twinComets.endX;
+      const by = inv * inv * twinComets.startY + 2 * inv * u * twinComets.ctrlY + u * u * twinComets.endY;
+      twinComets.x = bx;
+      twinComets.y = by;
+
+      const weave = (8.5 + twinComets.starfallGlow * 8) * DPR;
+      const ax = bx + Math.cos(u * 14) * weave * 0.45;
+      const ay = by + Math.sin(u * 14) * weave;
+      const lx = bx - Math.cos(u * 14) * weave * 0.45;
+      const ly = by - Math.sin(u * 14) * weave;
+
+      twinComets.trailA.push({ x: ax, y: ay });
+      twinComets.trailB.push({ x: lx, y: ly });
+      if (twinComets.trailA.length > 36) twinComets.trailA.shift();
+      if (twinComets.trailB.length > 36) twinComets.trailB.shift();
+
+      const drawComet = (trail, rgb) => {
+        for (let i = 1; i < trail.length; i++) {
+          const r = i / trail.length;
+          ctx.strokeStyle = `rgba(${rgb}, ${Math.min(0.95, r * (0.76 + twinComets.starfallGlow * 0.3)).toFixed(3)})`;
+          ctx.lineWidth = (0.6 + r * (2.4 + twinComets.starfallGlow * 2.2)) * DPR;
+          ctx.beginPath();
+          ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
+          ctx.lineTo(trail[i].x, trail[i].y);
+          ctx.stroke();
+        }
+        const head = trail[trail.length - 1];
+        if (head) {
+          const hs = (7 + twinComets.starfallGlow * 6) * DPR;
+          ctx.drawImage(dotSprites[1], head.x - hs, head.y - hs, hs * 2, hs * 2);
+        }
+      };
+
+      ctx.save();
+      drawComet(twinComets.trailA, "255, 232, 162");
+      drawComet(twinComets.trailB, "246, 206, 134");
+      ctx.restore();
+    }
+
+    // Draw Lumine's & Aether's Spaceships : Tap unfolds radiant Wings of Light!
+    function drawTravelerShips(t, dt) {
+      for (let i = 0; i < starships.length; i++) {
+        const sh = starships[i];
+        if (!sh.active) {
+          sh.cooldown -= dt / 60;
+          if (sh.cooldown <= 0) {
+            sh.active = true;
+            sh.progress = 0;
+            sh.wingsBoost = 0;
+            sh.dir = Math.random() < 0.5 ? 1 : -1;
+            sh.yBase = sh.name === "lumine" ? (0.76 + Math.random() * 0.11) : (0.16 + Math.random() * 0.10);
+          }
+          continue;
+        }
+
+        if (sh.wingsBoost > 0) sh.wingsBoost = Math.max(0, sh.wingsBoost - 0.012 * dt);
+        sh.progress += 0.00046 * (1 + sh.wingsBoost * 2.6) * dt;
+        const p = sh.progress;
+        if (p >= 1.0) {
+          sh.active = false;
+          sh.cooldown = 16 + Math.random() * 10;
+          sh.x = -500;
+          sh.y = -500;
+          continue;
+        }
+
+        const x = sh.dir > 0 ? (-0.08 + p * 1.16) * W : (1.08 - p * 1.16) * W;
+        const y = (sh.yBase - Math.sin(p * Math.PI) * 0.055) * H;
+        const ang = sh.dir > 0 ? -0.05 : Math.PI + 0.05;
+        sh.x = x;
+        sh.y = y;
+
+        const env = Math.sin(p * Math.PI);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(ang);
+        if (sh.dir < 0) ctx.scale(1, -1);
+
+        // When tapped: Radiant Twin Wings of Light unfurl from the ship!
+        if (sh.wingsBoost > 0.02) {
+          const wb = sh.wingsBoost;
+          const wRgb = sh.name === "lumine" ? "168, 228, 255" : "255, 226, 148";
+          ctx.strokeStyle = `rgba(${wRgb}, ${(wb * 0.85).toFixed(3)})`;
+          ctx.lineWidth = (1.6 * wb) * DPR;
+          for (let side = -1; side <= 1; side += 2) {
+            for (let f = 0; f < 3; f++) {
+              ctx.beginPath();
+              ctx.moveTo(4 * DPR, side * 4 * DPR);
+              ctx.quadraticCurveTo(
+                (-18 - f * 10) * DPR * wb,
+                side * (24 + f * 11) * DPR * wb,
+                (-46 - f * 12) * DPR * wb,
+                side * (16 + f * 9) * DPR * wb
+              );
+              ctx.stroke();
+            }
+          }
+        }
+
+        const sc = (0.76 + sh.wingsBoost * 0.14) * DPR;
+        ctx.globalAlpha = Math.min(0.95, env * 1.3);
+        ctx.drawImage(sh.sprite, -56 * sc, -26 * sc, 112 * sc, 52 * sc);
+        ctx.restore();
+      }
+    }
+
+    // Interactive Tap / Click Transformations for ALL Easter Eggs
+    window.addEventListener("pointerdown", (e) => {
+      if (activeIdx >= 0 || socialsOpen) return;
+      const cx = e.clientX * DPR;
+      const cy = e.clientY * DPR;
+
+      // 1. Astral Express -> Star Rail Warp Jump!
+      if (astralExpress.active && Math.hypot(cx - astralExpress.x, cy - astralExpress.y) < 110 * DPR) {
+        astralExpress.warpBoost = 1.0;
+        spawnFxBurst(astralExpress.x, astralExpress.y, "158,234,255", 32, 130, 3.6);
+        playChime(2);
+        showEasterToast("Warp Jump Engaged · May this journey lead us starward.");
+        return;
+      }
+
+      // 2. Xiao Golden-Winged Peng (Alatus) -> Bane of All Evil Jade Vortex Dash!
+      if (Math.hypot(cx - alatusBird.x, cy - alatusBird.y) < 68 * DPR) {
+        alatusBird.yakshaBoost = 1.0;
+        spawnFxBurst(alatusBird.x, alatusBird.y, "120,248,220", 30, 115, 3.4);
+        playChime(4);
+        showEasterToast("Alatus · Lemniscatic Wind Cycling");
+        return;
+      }
+
+      // 3. Lumine's & Aether's Spaceships -> Unfold Twin Wings of Light!
+      for (let i = 0; i < starships.length; i++) {
+        const sh = starships[i];
+        if (sh.active && Math.hypot(cx - sh.x, cy - sh.y) < 68 * DPR) {
+          sh.wingsBoost = 1.0;
+          const rgb = sh.name === "lumine" ? "168,228,255" : "255,226,148";
+          spawnFxBurst(sh.x, sh.y, rgb, 26, 105, 3.0);
+          playChime(3);
+          showEasterToast(sh.name === "lumine"
+            ? "Lumine's Vessel · Wings of Light Unfurled"
+            : "Aether's Vessel · Ad Astra Abyssosque");
+          return;
+        }
+      }
+
+      // 4. Twin Comets -> 5-Star Wish Starfall Flare!
+      if (twinComets.active && Math.hypot(cx - twinComets.x, cy - twinComets.y) < 75 * DPR) {
+        twinComets.starfallGlow = 1.0;
+        spawnFxBurst(twinComets.x, twinComets.y, "255,232,158", 34, 125, 3.8);
+        playChime(1);
+        showEasterToast("Golden Wish · Every journey has its final day.");
+        return;
+      }
+
+      // 5. Celestia -> Descending Celestial Nail Beam!
+      if (Math.hypot(cx - (celestia.x - camRy * 14), cy - (celestia.y - camRx * 10)) < 58 * DPR) {
+        celestia.pulse = 1.0;
+        spawnFxBurst(celestia.x - camRy * 14, celestia.y - camRx * 10, "255,244,204", 24, 95, 2.5);
+        playChime(5);
+        showEasterToast("Celestia · Floating above the false sky");
+        return;
+      }
+
+      // 6. Wandering Seelies -> Loop-de-Loop & Sparkle!
+      for (let i = 0; i < seelies.length; i++) {
+        const s = seelies[i];
+        if (Math.hypot(cx - s.x, cy - s.y) < 44 * DPR) {
+          s.spinBoost = 1.0;
+          spawnFxBurst(s.x, s.y, s.rgb, 18, 72, 2.4);
+          playChime(i % 6);
+          showEasterToast("A wandering Seelie dances through the starlight");
+          return;
+        }
+      }
+
+      // 7. Codex Glyphs (Triquetra / Mora / Primogem) -> Spin & Harmonic Resonance!
+      for (let i = 0; i < codexGlyphs.length; i++) {
+        const g = codexGlyphs[i];
+        const gx = g.x - camRy * 22;
+        const gy = g.y - camRx * 18;
+        if (Math.hypot(cx - gx, cy - gy) < Math.max(36 * DPR, g.r * 1.4)) {
+          g.resonate = 1.0;
+          spawnFxBurst(gx, gy, "246,216,144", 20, 82, 2.2);
+          playChime((i + 1) % 6);
+          showEasterToast(g.type === "primogem"
+            ? "Primogem Resonance · A primordial spark"
+            : "Triquetra Seal · Codex of Teyvat");
+          return;
+        }
+      }
+
+      // 8. Xiao Lanterns -> Radiant Ascending Wish Blossom!
+      for (let i = 0; i < xiaoLanterns.length; i++) {
+        const l = xiaoLanterns[i];
+        if (l.sx && Math.hypot(cx - l.sx, cy - l.sy) < 36 * DPR) {
+          l.wishBoost = 1.0;
+          spawnFxBurst(l.sx, l.sy, "255,222,138", 20, 76, 2.4);
+          playChime(0);
+          showEasterToast("Lantern Rite · A wish ascends among the stars");
+          return;
+        }
+      }
+    });
+
+    // Draw Moving Golden Background Lines & Self-Drafting Compass Arcs (Zero Static Lines!)
+    function drawMovingGoldenBackground(t) {
+      // Dynamic pulsing golden perimeter frame waves
+      const pad = 18 * DPR;
+      const pulseX = (Math.sin(t * 0.45) * 0.5 + 0.5) * W;
+      const pulseY = (Math.cos(t * 0.38) * 0.5 + 0.5) * H;
+      drawFadingLine(pulseX - W * 0.42, pad, pulseX + W * 0.42, pad, "214,178,110", 0.36, 0.9 * DPR);
+      drawFadingLine(W - pulseX - W * 0.42, H - pad, W - pulseX + W * 0.42, H - pad, "214,178,110", 0.36, 0.9 * DPR);
+      drawFadingLine(pad, pulseY - H * 0.42, pad, pulseY + H * 0.42, "214,178,110", 0.32, 0.9 * DPR);
+      drawFadingLine(W - pad, H - pulseY - H * 0.42, W - pad, H - pulseY + H * 0.42, "214,178,110", 0.32, 0.9 * DPR);
+
+      // Moving golden Da Vinci drafting tangents & chords
+      for (let i = 0; i < movingLines.length; i++) {
+        const l = movingLines[i];
+        l.life += 1;
+        if (l.life >= l.maxLife) spawnMovingLine(l, false);
+        l.x += l.vx;
+        l.y += l.vy;
+        l.angle += l.vAngle;
+
+        const env = Math.sin((l.life / l.maxLife) * Math.PI);
+        const dx = Math.cos(l.angle) * l.len * 0.5;
+        const dy = Math.sin(l.angle) * l.len * 0.5;
+        drawFadingLine(l.x - dx, l.y - dy, l.x + dx, l.y + dy, "226,195,130", l.peakA * env, l.width, l.dashed);
+      }
+
+      // Moving self-drafting golden compass arcs
+      for (let i = 0; i < movingArcs.length; i++) {
+        const a = movingArcs[i];
+        a.life += 1;
+        if (a.life >= a.maxLife) spawnMovingArc(a, false);
+        a.start += a.vStart;
+        const p = a.life / a.maxLife;
+        const env = Math.sin(p * Math.PI);
+        const curSpan = a.span * Math.min(1, p * 2.2);
+        ctx.strokeStyle = `rgba(214, 178, 110, ${(a.peakA * env).toFixed(3)})`;
+        ctx.lineWidth = 0.75 * DPR;
+        ctx.beginPath();
+        ctx.arc(a.cx, a.cy, a.r, a.start, a.start + curSpan);
+        ctx.stroke();
+      }
+    }
+
+    function drawRing3D(ring, pass, time) {
+      const R = BASE_R * ring.rScale;
+      const segs = 96;
+      const pts = [];
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const [rx1, ry1, rz1] = rot3D(Math.cos(a) * R, Math.sin(a) * R, 0, ring.rx, ring.ry, ring.rz);
+        const [wx, wy, wz] = rot3D(rx1, ry1, rz1, camRx, camRy, 0);
+        pts.push(project(wx, wy, wz));
+      }
+
+      for (let i = 0; i < segs; i++) {
+        const p1 = pts[i], p2 = pts[i + 1];
+        const avgZ = (p1.z + p2.z) * 0.5;
+        if (pass === "back" && avgZ < 0) continue;
+        if (pass === "front" && avgZ >= 0) continue;
+        if (ring.dashed && (i % 4 === 2 || i % 4 === 3)) continue;
+
+        const depthNorm = Math.max(0, Math.min(1, (BASE_R * 1.3 - avgZ) / (BASE_R * 2.6)));
+        const sketchFade = 0.52 + 0.48 * Math.sin((i / segs) * Math.PI * 4 + time * 0.35 + ring.rScale * 3);
+        const alpha = (0.08 + depthNorm * 0.48) * sketchFade;
+
+        ctx.strokeStyle = `rgba(${ring.rgb}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = ring.w * DPR * (0.55 + depthNorm * 0.65);
+        ctx.beginPath();
+        ctx.moveTo(p1.sx, p1.sy);
+        ctx.lineTo(p2.sx, p2.sy);
+        ctx.stroke();
+      }
+
+      if (ring.ticks > 0) {
+        for (let i = 0; i < ring.ticks; i++) {
+          const a = (i / ring.ticks) * Math.PI * 2;
+          const major = i % 6 === 0;
+          const rIn = R - (major ? 10 : 5) * DPR;
+          const [ix1, iy1, iz1] = rot3D(Math.cos(a) * rIn, Math.sin(a) * rIn, 0, ring.rx, ring.ry, ring.rz);
+          const [ox1, oy1, oz1] = rot3D(Math.cos(a) * R, Math.sin(a) * R, 0, ring.rx, ring.ry, ring.rz);
+          const [wix, wiy, wiz] = rot3D(ix1, iy1, iz1, camRx, camRy, 0);
+          const [wox, woy, woz] = rot3D(ox1, oy1, oz1, camRx, camRy, 0);
+          const avgZ = (wiz + woz) * 0.5;
+          if (pass === "back" && avgZ < 0) continue;
+          if (pass === "front" && avgZ >= 0) continue;
+
+          const pi = project(wix, wiy, wiz);
+          const po = project(wox, woy, woz);
+          const depthNorm = Math.max(0, Math.min(1, (BASE_R * 1.3 - avgZ) / (BASE_R * 2.6)));
+          ctx.strokeStyle = `rgba(${ring.rgb}, ${(depthNorm * (major ? 0.55 : 0.24)).toFixed(3)})`;
+          ctx.lineWidth = (major ? 1.0 : 0.55) * DPR;
+          ctx.beginPath();
+          ctx.moveTo(pi.sx, pi.sy);
+          ctx.lineTo(po.sx, po.sy);
+          ctx.stroke();
+        }
+      }
+
+      if (ring.beads > 0) {
+        for (let i = 0; i < ring.beads; i++) {
+          const a = (i / ring.beads) * Math.PI * 2;
+          const [bx, by, bz] = rot3D(Math.cos(a) * R, Math.sin(a) * R, 0, ring.rx, ring.ry, ring.rz);
+          const [wx, wy, wz] = rot3D(bx, by, bz, camRx, camRy, 0);
+          if (pass === "back" && wz < 0) continue;
+          if (pass === "front" && wz >= 0) continue;
+
+          const p = project(wx, wy, wz);
+          const depthNorm = Math.max(0, Math.min(1, (BASE_R * 1.3 - wz) / (BASE_R * 2.6)));
+          const sz = (i % 6 === 0 ? 2.8 : 1.3) * DPR * p.scale;
+          ctx.fillStyle = `rgba(248, 232, 184, ${(0.18 + depthNorm * 0.7).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, sz, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    let bhHoverLerp = 0;
+    // Reusable front-disk draw queue (zero per-frame object allocation)
+    const microPalette = [
+      "rgb(252,222,148)", // 0: Molten Gold
+      "rgb(255,250,236)", // 1: Starlight Ivory
+      "rgb(240,162,78)",  // 2: Warm Amber
+      "rgb(218,114,62)",  // 3: Deep Copper Sienna
+      "rgb(134,196,252)", // 4: Celestial Lensed Blue
+      "rgb(152,228,224)"  // 5: Soft Cosmic Cyan-Teal
+    ];
+    const frontQueueX = new Float32Array(11000);
+    const frontQueueY = new Float32Array(11000);
+    const frontQueueS = new Float32Array(11000);
+    const frontQueueA = new Float32Array(11000);
+    const frontQueueSp = new Uint8Array(11000);
+
+    // Draw Gravitationally Lensed Black Hole Structure (8,000 Silky Bending Particles + Front/Back Occlusion + Touch Scatter)
+    function drawBlackHoleAndAccretion(t, dt) {
+      const coreR = Math.min(W, H) * (W < H ? 0.088 : 0.062);
+      bhHoverLerp += ((hoveredBH ? 1 : 0) - bhHoverLerp) * Math.min(1, 0.04 * dt);
+      const hoverSpeed = 1.0 + bhHoverLerp * 0.18;
+      const hoverBright = 1.0 + bhHoverLerp * 0.14;
+
+      // Update active click/touch scatter waves
+      for (let b = scatterBursts.length - 1; b >= 0; b--) {
+        const burst = scatterBursts[b];
+        burst.r += burst.speed * dt;
+        burst.life = Math.max(0, 1 - burst.r / burst.maxR);
+        if (burst.life <= 0) scatterBursts.splice(b, 1);
+      }
+
+      // Precompute camera tilt & subtle Gargantua disk roll (-11 deg) once per frame
+      const rx = camRx * 0.55;
+      const ry = camRy * 0.55;
+      const cosRx = Math.cos(rx), sinRx = Math.sin(rx);
+      const cosRy = Math.cos(ry), sinRy = Math.sin(ry);
+      const roll = -0.19; // gentle celestial tilt of the accretion plane
+      const cosRoll = Math.cos(roll), sinRoll = Math.sin(roll);
+      const fov = BASE_R * 3.1;
+      const invCoreR = 1 / coreR;
+      const einsteinR = coreR * 1.12;
+      const einsteinRSq = einsteinR * einsteinR;
+
+      const ptrRadius = 115 * DPR;
+      const ptrRadiusSq = ptrRadius * ptrRadius;
+      const burstBand = 65 * DPR;
+      const velDamp = Math.pow(0.92, dt);
+      const posRelax = Math.pow(0.968, dt);
+
+      let frontCount = 0;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+
+      // PASS 1: Wide lensed sky particles + lensed upper/lower light-bending arches + back half of accretion disk
+      for (let i = 0; i < bhParticles.length; i++) {
+        const p = bhParticles[i];
+        p.age += dt;
+
+        const normR = p.r * invCoreR;
+        const proximity = Math.max(0, Math.min(1, 1 - (normR - 1.0) * 0.21));
+        const accel = (1 + proximity * proximity * 0.9) * hoverSpeed;
+
+        // Smooth, unhurried orbital flow & continuous slow absorption into the black hole
+        p.angle += p.angVel * accel * dt;
+        p.r -= p.pull * DPR * dt * (0.50 + proximity * proximity * 1.5);
+
+        if (p.r <= coreR * 0.88) {
+          spawnBHParticle(p, p.kind, false);
+          continue;
+        }
+
+        const ca = Math.cos(p.angle);
+        const sa = Math.sin(p.angle);
+        let lx, ly, lz;
+        let isFrontDisk = false;
+
+        if (p.kind === 0) {
+          // Equatorial Accretion Disk tilted in 3D: sweeps horizontally in front of & behind the black hole
+          const x0 = ca * p.r;
+          const z0 = sa * p.r;
+          const diskPitch = 0.26; // slight top-down viewing angle
+          const y0 = z0 * diskPitch + p.yThick;
+          // Apply gentle celestial roll
+          lx = x0 * cosRoll - y0 * sinRoll;
+          ly = x0 * sinRoll + y0 * cosRoll;
+          lz = z0;
+          // Front half (z0 > 0) passes IN FRONT of the black hole shadow!
+          isFrontDisk = z0 > 0;
+        } else if (p.kind === 1) {
+          // Gravitationally Lensed Light-Bending Arches (Einstein bending over top & under bottom of the void)
+          const archAngle = (p.angle % Math.PI); // 0 to PI smooth sweeping arc
+          const ax = Math.cos(archAngle) * p.r;
+          const ay = Math.sin(archAngle) * p.r * (0.94 + 0.12 * Math.sin(archAngle)) * p.archSign + p.yThick;
+          // Subtle gravitational pinch near the sides so arches blend organically into the equatorial disk
+          const pinch = 0.88 + 0.12 * Math.sin(archAngle);
+          const x0 = ax * pinch;
+          const y0 = ay;
+          lx = x0 * cosRoll - y0 * sinRoll;
+          ly = x0 * sinRoll + y0 * cosRoll;
+          lz = -coreR * 0.55; // Behind the shadow rim
+        } else {
+          // Wide Swirling & Gravitationally Lensed Cosmic Field
+          const x0 = ca * p.r;
+          const y0 = sa * p.r * p.ecc;
+          const z0 = sa * p.r * p.tilt;
+          // Einstein light-bending deflection: bends particle positions smoothly around the central gravity well
+          const d2d = Math.sqrt(x0 * x0 + y0 * y0) + 0.001;
+          const bend = (einsteinRSq / (d2d + einsteinR * 0.42)) * 0.68;
+          const factor = (d2d + bend) / d2d;
+          lx = x0 * factor;
+          ly = y0 * factor;
+          lz = z0;
+        }
+
+        // Inline 3D camera parallax tilt + perspective projection
+        const y1 = ly * cosRx - lz * sinRx;
+        const z1 = ly * sinRx + lz * cosRx;
+        const x2 = lx * cosRy + z1 * sinRy;
+        const z2 = -lx * sinRy + z1 * cosRy;
+
+        const scale = fov / (fov + z2);
+        let sx = CX + x2 * scale + p.ox;
+        let sy = CY + y1 * scale + p.oy;
+
+        // Interactive pointer/finger parting
+        if (pointer.active) {
+          const dx = sx - pointer.x;
+          const dy = sy - pointer.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < ptrRadiusSq && distSq > 0.5) {
+            const dist = Math.sqrt(distSq);
+            const falloff = 1 - dist / ptrRadius;
+            const push = falloff * falloff * 1.45 * DPR * dt;
+            const invD = 1 / dist;
+            p.ovx += (dx * invD - dy * invD * 0.25) * push + pointer.vx * falloff * 0.045;
+            p.ovy += (dy * invD + dx * invD * 0.25) * push + pointer.vy * falloff * 0.045;
+          }
+        }
+
+        // Interactive click/tap radial scatter burst
+        for (let b = 0; b < scatterBursts.length; b++) {
+          const burst = scatterBursts[b];
+          const dx = sx - burst.x;
+          const dy = sy - burst.y;
+          const distSq = dx * dx + dy * dy;
+          const maxD = burst.r + burstBand;
+          if (distSq < maxD * maxD && distSq > 0.5) {
+            const dist = Math.sqrt(distSq);
+            const ringDist = Math.abs(dist - burst.r);
+            if (ringDist < burstBand) {
+              const wave = (1 - ringDist / burstBand) * burst.life;
+              const invD = 1 / dist;
+              const kick = wave * burst.strength * 0.24 * dt;
+              p.ovx += (dx * invD - dy * invD * 0.18) * kick;
+              p.ovy += (dy * invD + dx * invD * 0.18) * kick;
+            }
+          }
+        }
+
+        p.ox += p.ovx * dt;
+        p.oy += p.ovy * dt;
+        p.ovx *= velDamp;
+        p.ovy *= velDamp;
+        p.ox *= posRelax;
+        p.oy *= posRelax;
+
+        sx = CX + x2 * scale + p.ox;
+        sy = CY + y1 * scale + p.oy;
+
+        // Smooth fade-in on respawn + gentle fade-out & shrink on absorption
+        const spawnFade = p.age < 90 ? (p.age / 90) : 1;
+        const absorbFade = Math.min(1, Math.max(0, (p.r - coreR * 0.88) / (coreR * 0.36)));
+        const dopplerBoost = (p.kind === 0) ? (0.82 + 0.28 * (-ca)) : 1.0; // subtle relativistic beaming on approaching side
+        const fieldFade = p.kind === 0 ? (0.48 + proximity * 0.52) : (p.kind === 1 ? (0.46 + proximity * 0.50) : (0.36 + proximity * 0.56));
+        const shimmer = 0.86 + 0.14 * Math.sin(t * 0.95 + p.twinklePhase);
+        const alpha = Math.min(0.88, spawnFade * absorbFade * fieldFade * p.baseAlpha * shimmer * dopplerBoost * hoverBright);
+        if (alpha <= 0.015) continue;
+
+        const absorbScale = 0.55 + 0.45 * absorbFade;
+        const drawSize = p.size * scale * absorbScale;
+
+        if (isFrontDisk && frontCount < 11000) {
+          frontQueueX[frontCount] = sx;
+          frontQueueY[frontCount] = sy;
+          frontQueueS[frontCount] = drawSize;
+          frontQueueA[frontCount] = alpha;
+          frontQueueSp[frontCount] = p.spriteIdx;
+          frontCount++;
+        } else {
+          ctx.fillStyle = microPalette[p.spriteIdx];
+          ctx.globalAlpha = alpha;
+          ctx.fillRect(sx - drawSize * 0.5, sy - drawSize * 0.5, drawSize * 1.30, drawSize * 1.30);
+        }
+      }
+
+      // PASS 1B: Delicate Moving Gravitational-Lensing Ambient Glow & Travelling Light-Bending Wisps (Behind Shadow)
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.translate(CX, CY);
+      ctx.rotate(roll);
+
+      // Slow-breathing, softly drifting warm-gold to celestial-blue gravitational halo (never harsh)
+      const pulse = 0.90 + 0.10 * Math.sin(t * 0.42);
+      const driftX = -coreR * (0.28 + 0.12 * Math.cos(t * 0.55));
+      const driftY = coreR * 0.08 * Math.sin(t * 0.42);
+      const lensHalo = ctx.createRadialGradient(driftX, driftY, coreR * 0.65, 0, 0, coreR * 2.75);
+      lensHalo.addColorStop(0, `rgba(255, 226, 156, ${(0.28 * pulse * hoverBright).toFixed(3)})`);
+      lensHalo.addColorStop(0.28, `rgba(232, 158, 78, ${(0.18 * pulse * hoverBright).toFixed(3)})`);
+      lensHalo.addColorStop(0.58, `rgba(116, 182, 238, ${(0.09 * pulse * hoverBright).toFixed(3)})`);
+      lensHalo.addColorStop(1, "rgba(18, 26, 48, 0)");
+      ctx.fillStyle = lensHalo;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, coreR * 3.05, coreR * 2.05, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Animated travelling bent-light photon wisps curving gracefully over the top & under the bottom of the void
+      ctx.globalCompositeOperation = "screen";
+      ctx.lineCap = "round";
+      for (let w = 0; w < 2; w++) {
+        const sign = w === 0 ? -1 : 1; // top arch & bottom arch
+        const archR = coreR * (1.06 + 0.03 * Math.sin(t * 0.9 + w * 1.8));
+        const travel = t * 0.30 + w * Math.PI;
+        const startA = sign < 0 ? (Math.PI + 0.16 + 0.10 * Math.sin(travel)) : (0.16 + 0.10 * Math.cos(travel));
+        const endA = sign < 0 ? (Math.PI * 2 - 0.16 + 0.10 * Math.sin(travel)) : (Math.PI - 0.16 + 0.10 * Math.cos(travel));
+
+        const shift = 0.46 + 0.22 * Math.sin(t * 0.36 + w * 2.2);
+        const p1 = Math.max(0.08, shift - 0.30);
+        const p2 = Math.min(0.92, shift + 0.30);
+
+        // 3 feathered layers (soft outer glow -> warm mid ribbon -> crisp bent photon hairline; zero expensive blur filter)
+        const layers = [
+          { width: (w === 0 ? 11.0 : 8.0) * DPR, mult: 0.22 },
+          { width: (w === 0 ? 4.8 : 3.4) * DPR, mult: 0.42 },
+          { width: (w === 0 ? 1.35 : 0.95) * DPR, mult: 0.75 }
+        ];
+        for (let l = 0; l < layers.length; l++) {
+          const lay = layers[l];
+          const g = ctx.createLinearGradient(-archR, sign * archR * 0.45, archR, sign * archR * 0.45);
+          g.addColorStop(0, "rgba(128, 192, 248, 0)");
+          g.addColorStop(p1, `rgba(238, 162, 82, ${(0.34 * lay.mult * pulse * hoverBright).toFixed(3)})`);
+          g.addColorStop(shift, `rgba(255, 244, 210, ${(0.56 * lay.mult * pulse * hoverBright).toFixed(3)})`);
+          g.addColorStop(p2, `rgba(146, 214, 224, ${(0.26 * lay.mult * pulse * hoverBright).toFixed(3)})`);
+          g.addColorStop(1, "rgba(128, 192, 248, 0)");
+          ctx.strokeStyle = g;
+          ctx.lineWidth = lay.width;
+          ctx.beginPath();
+          ctx.arc(0, 0, l === 2 ? coreR * 1.035 : archR, startA + l * 0.04, endA - l * 0.04);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      // PASS 2: Soft Pitch-Black Gravitational Shadow (velvety dark void framed cleanly by the bent light)
+      ctx.globalAlpha = 1;
+      const voidGrad = ctx.createRadialGradient(CX, CY, coreR * 0.55, CX, CY, coreR * 1.06);
+      voidGrad.addColorStop(0, "rgba(2, 2, 6, 1)");
+      voidGrad.addColorStop(0.82, "rgba(2, 3, 8, 0.99)");
+      voidGrad.addColorStop(0.95, "rgba(3, 4, 10, 0.78)");
+      voidGrad.addColorStop(1, "rgba(3, 4, 10, 0)");
+      ctx.fillStyle = voidGrad;
+      ctx.beginPath();
+      ctx.arc(CX, CY, coreR * 1.06, 0, Math.PI * 2);
+      ctx.fill();
+
+      // PASS 3: Front Equatorial Accretion Disk sweeping cleanly IN FRONT OF the dark black hole!
+      for (let k = 0; k < frontCount; k++) {
+        const s = frontQueueS[k];
+        ctx.fillStyle = microPalette[frontQueueSp[k]];
+        ctx.globalAlpha = frontQueueA[k];
+        ctx.fillRect(frontQueueX[k] - s * 0.5, frontQueueY[k] - s * 0.5, s * 1.30, s * 1.30);
+      }
+
+      // PASS 3B: Travelling Front-Disk Gravitational Glow Ribbon sweeping across the face of the black hole
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.translate(CX, CY);
+      ctx.rotate(roll);
+      ctx.globalCompositeOperation = "screen";
+      ctx.lineCap = "round";
+      const ribbonW = coreR * (3.95 + 0.16 * Math.sin(t * 0.7));
+      const ribbonShift = 0.42 + 0.16 * Math.sin(t * 0.32);
+
+      const frontLayers = [
+        { width: 10.5 * DPR, mult: 0.20, scaleW: 1.0 },
+        { width: 4.2 * DPR, mult: 0.38, scaleW: 0.92 },
+        { width: 1.15 * DPR, mult: 0.68, scaleW: 0.82 }
+      ];
+      for (let l = 0; l < frontLayers.length; l++) {
+        const lay = frontLayers[l];
+        const rw = ribbonW * lay.scaleW;
+        const fg = ctx.createLinearGradient(-rw, 0, rw, 0);
+        fg.addColorStop(0, "rgba(124, 182, 232, 0)");
+        fg.addColorStop(Math.max(0.1, ribbonShift - 0.24), `rgba(232, 154, 74, ${(0.34 * lay.mult * pulse * hoverBright).toFixed(3)})`);
+        fg.addColorStop(ribbonShift, `rgba(255, 242, 202, ${(0.56 * lay.mult * pulse * hoverBright).toFixed(3)})`);
+        fg.addColorStop(Math.min(0.9, ribbonShift + 0.26), `rgba(214, 128, 68, ${(0.28 * lay.mult * pulse * hoverBright).toFixed(3)})`);
+        fg.addColorStop(1, "rgba(124, 182, 232, 0)");
+        ctx.strokeStyle = fg;
+        ctx.lineWidth = lay.width;
+        ctx.beginPath();
+        ctx.moveTo(-rw, coreR * 0.08);
+        ctx.quadraticCurveTo(0, coreR * 0.33, rw, coreR * 0.08);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      pointer.vx *= 0.82;
+      pointer.vy *= 0.82;
+
+      ctx.restore();
+    }
+
+    // Dynamic Text Elements (Live Telemetry, Drifting Marginalia, Rotating Role & Hint)
+    const telemetryLive = document.getElementById("telemetry-live");
+    const noteTL = document.getElementById("note-tl");
+    const noteTR = document.getElementById("note-tr");
+    const noteBL = document.getElementById("note-bl");
+    const noteTLMain = document.getElementById("note-tl-main");
+    const noteTRMain = document.getElementById("note-tr-main");
+    const noteBLMain = document.getElementById("note-bl-main");
+    const sigRole = document.getElementById("sig-role");
+    const hintEl = document.getElementById("discovery-hint");
+
+    const MARGINALIA_TL = [
+      "Fig. I · De Motu Sphaerarum",
+      "Fig. II · Ad Astra Abyssosque",
+      "Fig. III · Iter Ad Astra · Akivili"
+    ];
+    const MARGINALIA_TR = [
+      "Codex Stellarum · Folio VI",
+      "Alatus · Liyue Nocturnum",
+      "Ainki · Atelier Nocturnum"
+    ];
+    const MARGINALIA_BL = [
+      "Proportio Divina · Φ 1.618",
+      "May this journey lead us starward",
+      "Creativity whispers truths that words cannot capture"
+    ];
+    const ROLES = [
+      "Science & English Educator · Codex Plate I",
+      "TESOL & TEFL Certified · IBS Vietnam",
+      "Digital Illustrator · HoYoLAB Ainki"
+    ];
+    const HINTS = [
+      "✦  Touch the stars to open the field log  ✦",
+      "✦  Touch the black hole for socials  ✦"
+    ];
+
+    let cycleStep = 0;
+    let hintDismissed = false;
+    setInterval(() => {
+      cycleStep++;
+      // Smoothly cross-fade marginalia & role text
+      [noteTL, noteTR, noteBL, sigRole].forEach(el => { if (el) el.style.opacity = "0.18"; });
+      if (!hintDismissed) hintEl.style.opacity = "0";
+      setTimeout(() => {
+        noteTLMain.textContent = MARGINALIA_TL[cycleStep % MARGINALIA_TL.length];
+        noteTRMain.textContent = MARGINALIA_TR[cycleStep % MARGINALIA_TR.length];
+        noteBLMain.textContent = MARGINALIA_BL[cycleStep % MARGINALIA_BL.length];
+        sigRole.textContent = ROLES[cycleStep % ROLES.length];
+        [noteTL, noteTR, noteBL, sigRole].forEach(el => { if (el) el.style.opacity = "1"; });
+        if (!hintDismissed) {
+          hintEl.textContent = HINTS[cycleStep % HINTS.length];
+          hintEl.style.opacity = "0.82";
+        }
+      }, 650);
+    }, 5200);
+
+    let speedMult = 1;
+    let lastNow = performance.now();
+    function render(now) {
+      requestAnimationFrame(render);
+      const dt = Math.min(Math.max((now - lastNow) / 16.6667, 0.25), 2.0);
+      lastNow = now;
+      const t = now * 0.001;
+
+      camRx += (tCamRx - camRx) * 0.045;
+      camRy += (tCamRy - camRy) * 0.045;
+
+      const paused = !orbitRunning || activeIdx >= 0 || socialsOpen;
+      const targetMult = !orbitRunning ? 0 : ((hoveredIdx >= 0 || hoveredBH || activeIdx >= 0 || socialsOpen) ? 0.14 : 1.0);
+      speedMult += (targetMult - speedMult) * 0.05;
+
+      RINGS.forEach(r => {
+        r.rx += r.vrX * speedMult;
+        r.ry += r.vrY * speedMult;
+        r.rz += r.vrZ * speedMult;
+      });
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Twinkling microscopic starfield
+      for (let i = 0; i < bgStars.length; i++) {
+        const s = bgStars[i];
+        const tw = 0.56 + 0.44 * Math.sin(t * s.speed + s.phase);
+        const sx = (s.x - camRy * 45 * s.depth + W) % W;
+        const sy = (s.y - camRx * 45 * s.depth + H) % H;
+        ctx.fillStyle = `rgba(${s.rgb}, ${(s.a * tw).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Moving Golden Lines, Self-Drafting Compass Arcs, Celestia & Celestial Codex Glyphs
+      drawMovingGoldenBackground(t);
+      drawCelestia(t, dt);
+      drawCodexGlyphs(t, dt);
+
+      // 2B. Lantern Rite Xiao Lanterns, Seelies & HoYoverse Celestial Cameos (Astral Express, Lumine & Aether Ships, Twin Comets, Alatus Peng)
+      drawXiaoLanterns(t, dt);
+      drawSeelies(t, dt);
+      drawTravelerShips(t, dt);
+      drawAstralExpress(t, dt);
+      drawTwinComets(t, dt);
+      drawAlatusPeng(t, dt);
+      drawEasterFX(dt);
+
+      // 3. Back halves of 3D Armillary Rings
+      RINGS.forEach(r => drawRing3D(r, "back", t));
+
+      // 4. Living Black Hole Swallowing Accretion Particles
+      drawBlackHoleAndAccretion(t, dt);
+
+      // 5. Front halves of 3D Armillary Rings
+      RINGS.forEach(r => drawRing3D(r, "front", t));
+
+      // 6. 3D-Projected Unlabelled Orbiting Stars + Sighting Chord
+      const lockIdx = activeIdx >= 0 ? activeIdx : hoveredIdx;
+      PLATES.forEach((p, idx) => {
+        const ring = RINGS[p.ringIdx];
+        const R = BASE_R * ring.rScale;
+        const a = p.phase + t * 0.045 * (p.ringIdx % 2 === 0 ? 1 : -1) * (orbitRunning ? 1 : 0);
+        const [rx1, ry1, rz1] = rot3D(Math.cos(a) * R, Math.sin(a) * R, 0, ring.rx, ring.ry, ring.rz);
+        const [wx, wy, wz] = rot3D(rx1, ry1, rz1, camRx, camRy, 0);
+        const proj = project(wx, wy, wz);
+
+        const cssX = proj.sx / DPR;
+        const cssY = proj.sy / DPR;
+        const depthNorm = Math.max(0.45, Math.min(1.15, (BASE_R * 1.5 - wz) / (BASE_R * 2.1)));
+        const btn = starBtns[idx];
+        btn.style.left = `${cssX.toFixed(1)}px`;
+        btn.style.top = `${cssY.toFixed(1)}px`;
+        btn.style.opacity = Math.min(1, 0.45 + depthNorm * 0.6).toFixed(2);
+        btn.style.transform = `translate(-50%, -50%) scale(${(0.76 + depthNorm * 0.34).toFixed(2)})`;
+        btn.style.zIndex = wz < 0 ? "22" : "18";
+
+        if (idx === lockIdx) {
+          drawFadingLine(CX, CY, proj.sx, proj.sy, "246,223,162", 0.72, 1.0 * DPR);
+          drawFadingLine(proj.sx - 44 * DPR, proj.sy, proj.sx + 44 * DPR, proj.sy, "246,223,162", 0.48, 0.8 * DPR);
+          drawFadingLine(proj.sx, proj.sy - 44 * DPR, proj.sx, proj.sy + 44 * DPR, "246,223,162", 0.48, 0.8 * DPR);
+        }
+      });
+
+      // 7. Gentle Live Parallax Drift on Floating Da Vinci Marginalia + Live Telemetry
+      const fx = (-camRy * 18).toFixed(1);
+      const fy = (-camRx * 14).toFixed(1);
+      const driftY = (Math.sin(t * 0.65) * 4).toFixed(1);
+      if (noteTL) noteTL.style.transform = `translate(${fx}px, ${Number(fy) + Number(driftY)}px)`;
+      if (noteTR) noteTR.style.transform = `translate(${-fx}px, ${Number(fy) - Number(driftY)}px)`;
+      if (noteBL) noteBL.style.transform = `translate(${fx}px, ${-Number(driftY)}px)`;
+
+      // Live Azimuth, Inclination & Local Time
+      const az = (((RINGS[0].rz * 180 / Math.PI) % 360) + 360) % 360;
+      const inc = (camRx * 57.3 + Math.sin(t * 0.4) * 4.2);
+      const d = new Date();
+      const ts = d.toTimeString().slice(0, 8);
+      telemetryLive.textContent = `AZ ${az.toFixed(1).padStart(5, "0")}° · INC ${inc >= 0 ? "+" : ""}${inc.toFixed(1)}° · TIME ${ts}`;
+    }
+    requestAnimationFrame(render);
+
+    // =========================================================================
+    // 3. SOCIALS & FIELD LOGBOOK OVERLAYS
+    // =========================================================================
+    const socialsBackdrop = document.getElementById("socials-backdrop");
+    const logBackdrop = document.getElementById("log-backdrop");
+
+    function setSceneDim(dimmed) {
+      canvas.classList.toggle("is-dimmed", dimmed);
+      interactiveLayer.classList.toggle("is-dimmed", dimmed);
+    }
+
+    function openSocials() {
+      closeLog(false);
+      hintDismissed = true;
+      hintEl.classList.add("is-hidden");
+      whisperTip.classList.remove("is-visible");
+      socialsOpen = true;
+      socialsBackdrop.classList.add("is-open");
+      setSceneDim(true);
+    }
+
+    function closeSocials(undim = true) {
+      socialsOpen = false;
+      socialsBackdrop.classList.remove("is-open");
+      if (undim && activeIdx < 0) setSceneDim(false);
+    }
+
+    document.getElementById("socials-close").addEventListener("click", () => closeSocials(true));
+    socialsBackdrop.addEventListener("click", (e) => { if (e.target === socialsBackdrop) closeSocials(true); });
+    document.getElementById("socials-copy-email").addEventListener("click", () => copyText("adsardea@gmail.com", "Copied adsardea@gmail.com"));
+    document.querySelectorAll("[data-copy]").forEach(btn => {
+      btn.addEventListener("click", () => copyText(btn.dataset.copy, "Copied to clipboard"));
+    });
+    document.getElementById("social-open-art").addEventListener("click", () => { closeSocials(false); openLog(4); });
+    document.getElementById("social-open-cv").addEventListener("click", () => { closeSocials(false); openLog(0); });
+
+    function openLog(idx) {
+      closeSocials(false);
+      activeIdx = (idx + PLATES.length) % PLATES.length;
+      const p = PLATES[activeIdx];
+      hintDismissed = true;
+      hintEl.classList.add("is-hidden");
+      whisperTip.classList.remove("is-visible");
+
+      document.getElementById("log-eyebrow").textContent = p.eyebrow;
+      document.getElementById("log-title").textContent = p.title;
+      document.getElementById("log-sub").textContent = p.sub;
+      document.getElementById("log-body").innerHTML = p.render();
+      document.getElementById("log-count").textContent = `PLATE ${p.roman} / VI`;
+
+      logBackdrop.classList.add("is-open");
+      setSceneDim(true);
+      starBtns.forEach((b, i) => b.classList.toggle("is-active", i === activeIdx));
+
+      const copyBtn = document.getElementById("copy-mail-btn");
+      if (copyBtn) copyBtn.addEventListener("click", () => copyText("adsardea@gmail.com", "Copied adsardea@gmail.com"));
+      const form = document.getElementById("star-inquiry");
+      if (form) {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const brief = `To: adsardea@gmail.com | From: ${document.getElementById("s-name").value.trim()} | Track: ${document.getElementById("s-track").value} | Message: ${document.getElementById("s-msg").value.trim()}`;
+          copyText(brief, "Inquiry brief copied");
+          form.reset();
+        });
+      }
+    }
+
+    function closeLog(undim = true) {
+      activeIdx = -1;
+      logBackdrop.classList.remove("is-open");
+      starBtns.forEach(b => b.classList.remove("is-active"));
+      if (undim && !socialsOpen) setSceneDim(false);
+    }
+
+    document.getElementById("log-close").addEventListener("click", () => closeLog(true));
+    document.getElementById("log-prev").addEventListener("click", () => openLog(activeIdx - 1));
+    document.getElementById("log-next").addEventListener("click", () => openLog(activeIdx + 1));
+    document.getElementById("log-btn").addEventListener("click", () => openLog(activeIdx >= 0 ? activeIdx : 0));
+    logBackdrop.addEventListener("click", (e) => { if (e.target === logBackdrop) closeLog(true); });
+
+    const orbitBtn = document.getElementById("orbit-btn");
+    const orbitLabel = document.getElementById("orbit-label");
+    orbitBtn.addEventListener("click", () => {
+      orbitRunning = !orbitRunning;
+      orbitBtn.classList.toggle("is-on", orbitRunning);
+      orbitBtn.setAttribute("aria-pressed", String(orbitRunning));
+      orbitLabel.textContent = orbitRunning ? "Orbit" : "Paused";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeLog(true); closeSocials(true); }
+      if (activeIdx >= 0 && e.key === "ArrowRight") openLog(activeIdx + 1);
+      if (activeIdx >= 0 && e.key === "ArrowLeft") openLog(activeIdx - 1);
+    });
+
+    // =========================================================================
+    // 4. OBSERVATORY CELESTA AMBIENCE (Web Audio API)
+    // =========================================================================
+    let audioCtx = null, audioOn = false, timer = null, step = 0;
+    const seq = [293.66, 369.99, 440.00, 587.33, 493.88, 440.00, 369.99, 329.63];
+    const chimes = [587.33, 659.25, 739.99, 880.00, 987.77, 1174.66];
+
+    function playTone(freq, dur = 3.6, vol = 0.04) {
+      if (!audioCtx || !audioOn) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const harm = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filt = audioCtx.createBiquadFilter();
+
+      osc.type = "sine"; osc.frequency.setValueAtTime(freq, now);
+      harm.type = "triangle"; harm.frequency.setValueAtTime(freq * 2, now);
+      filt.type = "lowpass";
+      filt.frequency.setValueAtTime(1400, now);
+      filt.frequency.exponentialRampToValueAtTime(340, now + dur);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.connect(filt); harm.connect(filt);
+      filt.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); harm.start(now);
+      osc.stop(now + dur + 0.1); harm.stop(now + dur + 0.1);
+    }
+
+    function playChime(idx) {
+      if (!audioOn || !audioCtx) return;
+      playTone(chimes[idx % chimes.length], 1.5, 0.024);
+    }
+
+    const audioBtn = document.getElementById("audio-btn");
+    const audioIcon = document.getElementById("audio-icon");
+    audioBtn.addEventListener("click", () => {
+      audioOn = !audioOn;
+      audioBtn.classList.toggle("is-on", audioOn);
+      audioBtn.setAttribute("aria-pressed", String(audioOn));
+      if (audioOn) {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        audioIcon.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+        playTone(seq[step++ % seq.length]);
+        timer = setInterval(() => playTone(seq[step++ % seq.length]), 2100);
+      } else {
+        clearInterval(timer);
+        audioIcon.innerHTML = '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+      }
+    });
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast(label);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-3");
+      el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-3");
+        el.classList.remove("opacity-100", "translate-y-0");
+      }, 2400);
+    }
+  </script>
+</body>
+</html>
